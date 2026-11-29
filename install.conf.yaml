@@ -443,6 +443,24 @@
         force: true
         path: skills/address-issue
 
+    "~/.claude/skills/land-changes":
+        relink: true
+        create: true
+        force: true
+        path: skills/land-changes
+
+    "~/.codex/skills/land-changes":
+        relink: true
+        create: true
+        force: true
+        path: skills/land-changes
+
+    "~/.gemini/config/skills/land-changes":
+        relink: true
+        create: true
+        force: true
+        path: skills/land-changes
+
     "~/.claude/skills/pr":
         relink: true
         create: true
