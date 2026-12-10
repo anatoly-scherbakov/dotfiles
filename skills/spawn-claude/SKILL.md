@@ -40,7 +40,7 @@ persistence rather than a marked child of the caller.
    through. Only ask the user if the directory cannot be found.
 3. **Compose the prompt — keep it concise; do not duplicate a durable spec.**
    When the work is already captured somewhere the new session can open — a
-   Linear ticket, a design doc, a PR — make the prompt a **short pointer** to it,
+   ticket, a design doc, a PR — make the prompt a **short pointer** to it,
    e.g. `Address ENG-1234` (add its URL or repo only if that helps it find the
    thing). The new session reads the source itself; re-narrating the ticket's
    contents into the prompt is wasteful repetition. Only write a longer
