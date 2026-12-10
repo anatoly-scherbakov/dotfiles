@@ -45,7 +45,9 @@
   outcome-shaped title with `…` for the open slot, the context, each option
   with pro and contra, your recommendation and the consequences. I do not
   read the conversation history, so each record must stand alone. Never ask
-  for a decision as a bare question.
+  for a decision as a bare question. Put each such record where I read
+  decisions — the project's decision dashboard when one exists — never only
+  in chat. Retro approvals are decisions too.
 
 ## Subagents
 
@@ -70,6 +72,8 @@
 - After a context compaction, re-read a skill's SKILL.md from disk before citing
   its steps or limits; the copy carried over from before compaction may be
   stale.
+- Before citing a rule as a restriction, quote it from its file in that turn;
+  a rule recalled from a summary is unverified.
 
 ## Diagnosing causes
 
@@ -82,9 +86,11 @@
   yourself (e.g. its row count) before stating it; a property verified on one
   instance does not carry over to its siblings, least of all into a destructive
   step.
-- Before saying why a workflow, task or item is blocked, read its current record
-  in that turn (the report row, the state-file section, the PR). Never answer
-  from a compaction summary.
+- Before stating the state of an external item — why it is blocked, whether a
+  Slack draft is staged or sent, whether a card waits on me — read its source
+  in that turn (the record, the Slack thread, the card). Never restate it from
+  a compaction summary, an agent's report or an earlier turn; if it was not
+  read this turn, leave it out.
 
 ## Bulk loads
 
@@ -187,7 +193,7 @@
   for CDP on port 9223.
 - **Never** substitute Chrome, naked Playwright, raw HTTP output, HTML/source
   inspection, or `curl` for browser validation.
-- The Playwright Chromium is signed in only to DriveTime systems. Never ask
+- The Playwright Chromium is signed in only to work systems. Never ask
   me to sign in to anything else there. Validate a claude.ai page by serving
   its file locally with a stubbed runtime.
 
@@ -207,8 +213,8 @@
   tickets, and notes.
 - When restating PR numbers from a peer's brief, a report cell, or your own
   notes, expand each to its full URL before sending.
-- Same for GitHub issues. Linear issues may stay as IDs (e.g. `ENG-123`) since
-  they resolve in-app, but a full Linear URL is welcome when it saves a lookup.
+- Same for GitHub issues. Tracker issue IDs (e.g. `ENG-123`) may stay as IDs
+  when they resolve in-app; a full URL is welcome when it saves a lookup.
 - Read a draft PR's `reviewDecision` as provisional: it shows `REVIEW_REQUIRED`
   while the PR is a draft. Before telling anyone whose approval or merge a PR
   needs, confirm it from branch protection or the ruleset and from who reviewed
@@ -279,6 +285,9 @@
   `=word` aborts the command line and a bare `#` starts a comment, so later
   commands never run. Never read empty output from a compound command as
   absence; check that the command actually ran.
+- In zsh, quote every URL or argument that contains `?`, `*` or `[`
+  (`gh api "repos/o/r/contents/f?ref=b"`): unquoted, zsh treats it as a glob
+  and aborts the command with "no matches found".
 
 ## Timestamps
 
