@@ -108,6 +108,7 @@ check; it only dispatches. The session starts the dispatch's jobs as in step 3.
   loop, not a message to relay. Run a cycle now (steps 2–4), with the report in the
   cycle agent's brief, or keep the report for the cycle agent that is running now.
   With `trigger: gaps` the cycle is a dispatch. Do not handle it in the session.
+- **A question from the supervisor** is a job: start an agent for its research at once; the session writes only the card from the agent's report.
 - **Every turn** of the session, whatever started it (a user message, a compaction
   summary, a report), runs `CronList` first. When no one-shot job for this loop is
   pending, run a cycle now. With `trigger: gaps`, a missing backstop job is created
