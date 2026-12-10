@@ -51,7 +51,10 @@ comment's author and gist, if any.
 
 Ask about the whole batch in one structured question call, one question per
 notification. The question text carries the verbatim title, the URL, and, for
-a pull request, merge state and the user's approval. Pick up to four options:
+a pull request, merge state and the user's approval. Offer four options: always
+include **Done**, **Skip**, and **Open**; fill the remaining slot with the
+first applicable pull request action below (listed first), or **Unsubscribe**
+when none applies:
 
 - **Merge stack** (open pull request the user's own guidance marks as
   mergeable from triage; list it first). Offer it only on the top pull
