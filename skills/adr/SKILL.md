@@ -54,6 +54,7 @@ After every writer pass, run the reviewer. If the reviewer reports blockers, the
 
 1. **Resolve the file location** before asking anything else:
    - If `docs/decisions/` exists in the current project, default new file there.
+   - Otherwise, if `docs/project/decisions/` exists, default there.
    - Otherwise, if `docs/blog/` contains posts with `tags: [decision]` in frontmatter, default there.
    - Otherwise, ask the user for a directory.
 
@@ -90,17 +91,13 @@ only if the parent selects that alternative and link back to the parent. The
 parent ADR remains the sole place that compares alternatives and records their
 outcomes.
 
-Propose an initial list of **every** option or capability you can infer from the user's stated goal, including partial or likely-bad options. Then ask the user to accept, remove, rename, or add items.
-
-> Here is the initial option list I see. I'll include weak and partial options too so we can narrow them down next. What should I add, remove, or rename?
+Add every option or capability you can infer from the user's stated goal to the ADR, including partial or likely-bad options. Do not ask the user to confirm the list before adding it.
 
 Capture each as a bare label only — no Pros, no Contras, no commentary yet. The point of this stage is **breadth**: judging too early kills good options that look weak at first glance.
 
 Keep alternatives at the right level of abstraction. An alternative must be a capable solution shape for the decision at hand, not merely a downstream tool, implementation detail, output backend, or capability that only makes sense after the main architecture is chosen. If a candidate does not solve the core problem by itself, move it to consequences, implementation steps, follow-up decisions, or reject it with that reason.
 
-If the user gives options first, merge them with your inferred options before asking for confirmation. Do not make the user solely responsible for option discovery.
-
-When the user says the list is complete, read it back and ask whether anything else comes to mind. Then delegate a writer pass to add the confirmed option labels to the ADR, run the reviewer, and move to Stage 2.
+Merge any options supplied by the user with the inferred options. Delegate a writer pass to add the option labels to the ADR, run the reviewer, and move to Stage 2. Incorporate later additions or corrections from the user.
 
 ### Stage 2 — option exclusion
 
