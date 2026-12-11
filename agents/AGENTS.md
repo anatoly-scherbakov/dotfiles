@@ -1,14 +1,5 @@
 # Global Agent Guidance
 
-## Advisor
-
-- When devising a plan, ask the advisor before committing to an approach.
-- When changes are prepared and you are about to commit, always ask the advisor
-  to review those changes first.
-- Never run an edit and its `git commit` in the same tool batch; the advisor
-  review goes between them. This includes edits the advisor itself requested:
-  a review covers only the diff it saw.
-
 ## Plan mode
 
 - When the user asks a question in plan mode, answer it and end the turn. Do
