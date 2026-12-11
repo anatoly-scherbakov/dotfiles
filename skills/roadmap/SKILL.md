@@ -11,10 +11,12 @@ project documents it as a prerequisite.
 When creating or updating a roadmap in a project documented with MkDocs, include
 a visualization on its roadmap page, generated from the roadmap data.
 Read the project's root `roadmap.md` for its roadmap model, queries, and any
-project-specific refresh command. If it is absent or does not define the
-requested operation, inspect the project guidance and ask for the missing
-information rather than assuming a GitHub repository, vocabulary, or path.
-Resolve paths in that guide from the project root.
+project-specific refresh command. For a new roadmap, use the default model
+below unless the user or project specifies another. Document the model and
+queries in `roadmap.md`. For an existing roadmap, ask for missing model or
+operation details. Ask for missing integration details instead of assuming a
+GitHub repository or refresh operation. Resolve paths in that guide
+from the project root.
 
 Read and follow the installed `sparqld` skill for all graph queries and
 YAML-LD writes. Use the project's `sparqld.toml` to configure the MCP server.
@@ -22,6 +24,20 @@ Before querying, verify the selected server's configuration, effective source
 directory, patterns, and loaded source graphs against that file. Resolve any
 mismatch first. Do not replace its settings with hardcoded directory or pattern
 arguments. If the server or graph cannot be verified, report the limitation.
+
+## Default model for new roadmaps
+
+Write roadmap data as YAML-LD using the [Process Model
+Ontology](https://vocab.methodandstructure.com/process-model) and [IBIS
+Vocabulary](https://vocab.methodandstructure.com/ibis). Use `pm:Task` for
+actionable work, `pm:Goal` for desired outcomes, `rdfs:label` for titles, and
+`pm:status` with IBIS state IRIs. Follow the sparqld roadmap convention of
+`urn:roadmap:status:open`, `urn:roadmap:status:closed`, and
+`urn:roadmap:status:cancelled` for those states. Model task-to-task blockers
+with a project-defined `blocks` predicate, directed from blocker to blocked
+item; do not use `pm:dependency` for that relation. Document its IRI and the
+candidate and visualization queries in the project guide. Keep external
+integrations project-specific.
 
 ## Refresh
 
