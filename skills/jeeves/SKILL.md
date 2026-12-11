@@ -24,7 +24,8 @@ Importing a command with the same name as its submodule replaces that package at
 ## External commands and linting
 
 Invoke external commands from Jeeves tasks with `sh`, using `sh.<program>` for
-programs on PATH. Declare `sh` as a project dependency.
+programs on PATH. Express fixed subcommands as attributes, for example
+`sh.mkdocs.serve(...)`. Declare `sh` as a project dependency.
 
 When setting up or changing Jeeves tasks, configure Ruff to select `TID251` and
 ban `subprocess` with a message directing authors to `sh`. Merge these settings
