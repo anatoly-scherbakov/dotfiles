@@ -42,7 +42,9 @@ intended to match the site theme.
 
 **MK10**: Give every Material navigation section index an `icon:` frontmatter entry
 that matches its H1 shortcode; an H1 shortcode alone does not appear in the
-sidebar.
+sidebar. When `navigation.tabs` is enabled, give every top-level navigation
+tab a relevant icon. Verify that each icon appears beside its tab label on the
+rendered site.
 
 **MK11**: Link the first rendered mention of each named term or brand to a relevant
 source. For a named product, vendor, programming language or data format, check
