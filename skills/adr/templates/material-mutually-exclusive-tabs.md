@@ -1,6 +1,6 @@
 {# template: material-mutually-exclusive-tabs
 
-When to use: pick exactly one from mutually exclusive options.
+When to use: pick exactly one from up to three mutually exclusive options. Do not use this template when there are more than three alternatives.
 
 Frontmatter: include hide: [toc] (MkDocs Material).
 
