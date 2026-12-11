@@ -22,6 +22,10 @@ this skill for a generic Markdown document that is not built with MkDocs.
 Use the MkDocs Material theme when creating or configuring a MkDocs site,
 unless the user explicitly requests a different theme.
 
+## Project setup
+
+When setting up a MkDocs project, use the `jeeves` skill to provide a `j serve` task. When writing the task, choose an available random loopback port and hard-code it in `mkdocs serve`. Use that URL for verification. Preserve an existing suitable task.
+
 ## Explicit review
 
 When the user asks `$mkdocs review` for a page or site, delegate the review to
