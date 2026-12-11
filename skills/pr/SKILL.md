@@ -17,7 +17,8 @@ Use this skill to publish the current branch as a GitHub pull request, watch CI,
 
 2. Create or locate the PR.
    - If a PR already exists for the branch, use it instead of creating a duplicate: `gh pr view --json number,url,headRefName,baseRefName,state`.
-   - Otherwise create the PR with `gh pr create`.
+   - Otherwise create the PR with `gh pr create`. Make it a draft only when the work is in progress. Create it ready for review when the work is complete, unless the user explicitly requests a draft.
+   - For a new PR ready for review, inspect the last three months of history on the base branch for the files changed by the PR. Request review from appropriate GitHub users who edited those files, excluding the PR author and bots. Verify that GitHub accepts the requests; if no suitable reviewer can be requested, report that.
    - Always provide a human-readable title and concise Markdown description with `Summary` and `Validation` sections. The description should state the purpose, principal changes, and validation performed. Use explicit `--title` and `--body` when creating a PR; use `gh pr edit` to correct inferred metadata on an existing PR.
    - If the branch has no upstream, push it with `git push -u origin HEAD` before or during PR creation.
 
