@@ -13,6 +13,7 @@ Set up a project-local Python environment without changing the project's packagi
 - Do not migrate an existing project to `uv` metadata unless the user explicitly asks.
 - Keep local environment files out of tracked git files unless the user explicitly asks for repo-wide configuration.
 - For open source or third-party checkouts, add `.envrc`, `.envrc.local`, and `.venv/` to `.git/info/exclude`.
+- Keep Python bytecode and `__pycache__/` out of Git. Use the project’s `.gitignore` for new projects; for open source or third-party checkouts, use `.git/info/exclude` unless the user requests a shared rule.
 - Preserve user changes. Check `git status --short` before editing and avoid unrelated tracked-file changes.
 
 ## Environment Activation
@@ -34,6 +35,8 @@ direnv allow <project-path>
 Verify activation with `direnv export bash` and confirm it points PATH/VIRTUAL_ENV at `<project>/.venv`.
 
 ## Dependency Manager Selection
+
+For a new Python project, use `uv` and `pyproject.toml` unless the user specifies another tool.
 
 Inspect the project before installing dependencies:
 
