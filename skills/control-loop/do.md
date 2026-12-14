@@ -127,6 +127,10 @@ loop's tick. Nested loops communicate only in two ways:
   prompting), and message a peer session with
   `opencode api post /api/session/<sessionID>/prompt --data '{"text":"..."}'`
   (or `tools.automation.create` with `to: { session: "<sessionID>" }`).
+  An OpenCode Code Mode watcher steers only its creating session: when an adapted
+  loop's watcher must be replaced or split, the adaptive loop messages the adapted
+  session to recreate it and keeps the gap open (`status: running`, `C10`) until
+  the next cycle verifies the replacement is healthy.
 
 ## Between cycles
 
