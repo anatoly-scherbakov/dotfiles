@@ -177,6 +177,21 @@ $included:
       - wd:Q1734984
       - ssn:hasSubSystem
 
+  - $id: adapted-loop
+    $type: rdf:Property
+    label: adapted loop
+    comment: >-
+      A faster loop that this outer loop observes and evolves, as in adaptive control:
+      this outer loop treats the faster loop itself as its system, senses its missed
+      events, stalls, backlog trend, retries, rework and wasted wakes, updates its
+      definition, checks or scripts and alerts its session, and proposes supervisor-gated
+      changes as ADRs.
+    domain: ControlLoop
+    range: ControlLoop
+    close-match:
+      - wd:Q235781
+      - ssn:hasSubSystem
+
   - $id: set-point
     $type: rdf:Property
     label: set point
