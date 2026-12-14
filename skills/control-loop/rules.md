@@ -8,12 +8,16 @@ the `review` mode checks against them. Cite a rule by its number.
 - `C01` A `CONTROL-LOOP.md` describes one loop. It lives in a loop directory, in the
   project root or beside the documents the loop works from (for example a runbook
   directory). The directory holds `CONTROL-LOOP.md`, `STATE.md` and `contexts/`.
-- `C02` A `contexts/` directory sits beside it, holding a copy of this skill's
+- `C02` A `contexts/` directory holds a copy of this skill's
   `contexts/control-loop.jsonld`. It is JSON-LD, never YAML-LD: some knowledge-graph
   importers load every `.yamlld` file in a repository, whatever their file patterns
   say, so a `.yamlld` context would land in the project's graph. The file registers
   `urn:control-loop:context` with `jsonld:Context` and `schema:contentUrl` so
-  sparqld uses this local body.
+  sparqld uses this local body. Put `contexts/` beside `CONTROL-LOOP.md` when a
+  project has one loop; when a project has several loops (nested or sibling), keep
+  one shared `contexts/control-loop.jsonld` at a common parent directory (or include
+  only one `contexts/**` pattern in `sparqld`), because `sparqld` rejects multiple
+  files that register `urn:control-loop:context`.
 - `C03` The frontmatter's `"@context"` is `urn:control-loop:context`, then one
   entry with `"@base"` and the project's own prefixes, if any. `"@base"` is the loop
   file's URL on the default branch, so `#loop` and the other ids are the same IRIs in
@@ -77,12 +81,42 @@ the `review` mode checks against them. Cite a rule by its number.
   `limit`.
 - `C14` A part the loop lacks gets a node anyway, with a `status` that says it is
   missing. A limit left out on purpose says so in its `status`, with the decision.
-- `C19` A loop whose set point another loop sets is an inner loop of a cascade. The
-  outer file names it with an `inner-loop` link to a node of `$type: ControlLoop` with a
-  `name`, a `system` and a `definition` (its own file). The actuator that sets its
-  reference lists the triggers it fires as `reference-inputs` (plain strings). The outer
-  loop sets the inner loop's reference and never does the inner loop's step: the inner
-  loop senses, compares and acts on its own clock.
+- `C19` **Cascade control.** A loop whose set point another loop sets is an inner
+  loop of a cascade. The outer file names it with an `inner-loop` link to a node of
+  `$type: ControlLoop` with `$id: "<inner-loop-file-url>#loop"` (so loading both
+  files merges the nodes in RDF while loading the outer file alone still passes
+  `check.rq`), a `name`, a `system` and a `definition` (its own file). The actuator
+  that sets its reference lists the triggers it fires as `reference-inputs` (plain
+  strings). The outer loop sets the inner loop's reference and never does the inner
+  loop's step: the inner loop senses, compares and acts on its own clock in its own
+  agent session.
+- `C20` **Adaptive control (nested evolution loop).** A single feedback loop does
+  not redesign itself inside its own tick. To catch missed events, stalls, growing
+  backlogs, retries, rework or wasted wakes without forcing the supervisor to play
+  the outer loop, pair a base operational loop with a separate, slower **adaptive
+  control loop** in its own directory and its own agent session.
+  - The adaptive loop links to the faster loop with `adapted-loop`: a node of
+    `$type: ControlLoop` with `$id: "<adapted-loop-file-url>#loop"`, `name`,
+    `system` and `definition`.
+  - Its `system` is the faster loop itself (`CONTROL-LOOP.md`, `STATE.md`, sensors,
+    checks, scripts and briefs). Its `sample-period` must be strictly slower than
+    the adapted loop's `sample-period` (time-scale separation, checked by `check.rq`
+    when both loops load together).
+  - Its sensors read the adapted loop's `STATE.md`, `CONTROL-LOOP.md` and cycle
+    history, plus independent sweeps of the channels or systems where missed events
+    and stalls show up.
+  - Its actuators separate in-scope controller fixes (`action: act`: edit the
+    adapted loop's `CONTROL-LOOP.md`, watcher filters, checks, queries or scripts
+    under existing gates—preferring deterministic checks or fixes over prose
+    rules—validate with `check.rq`, and send a message alerting the adapted loop's
+    session about the change) from supervisor-gated changes (`action: propose`:
+    raise a standalone ADR record where the supervisor reads decisions for policy,
+    gate, limit, schedule or guardrail changes).
+  - Like cascade control (`C19`), the adaptive loop never does the adapted loop's
+    operational work, and each loop remains the sole writer of its own `STATE.md`.
+  - Every nested loop (cascade or adaptive) runs in its own agent session; loops
+    communicate only by **modifying files** and **passing messages** between
+    sessions.
 
 ## Sources
 
@@ -106,21 +140,29 @@ the `review` mode checks against them. Cite a rule by its number.
   sparqld could not load, with the parser's line and column, each key, class or
   value the context does not define, and each reference to a clause, sensor,
   actuator or loop that no file defines, and each open gap with `action: propose`
-  whose clause no `Verified` check covers, and each gap whose status is `closed`
+  whose clause no `Verified` check covers (so every clause in an open `propose`
+  gap's `breaks` list must have a `Verified` check), and each gap whose status is
+  `closed`
   (a closed, reported gap is deleted from the file). It also lists "loop file not loaded"
   (a run that loaded no loop file, for example 0 files because a pattern matched
   nothing), each `reported` value that is not a string literal (YAML reads an
-  unquoted `: ` as a map), and each sensor whose latest observation is older
-  than one `sample-period` before the newest observation. A run that loaded 0
+  unquoted `: ` as a map), each sensor whose latest observation is older
+  than one `sample-period` before the newest observation within the same loop, and
+  any adaptive loop whose `sample-period` is not strictly slower than its
+  `adapted-loop` (when both loop files are loaded). A run that loaded 0
   files, or failed to load any file, is a FAIL: read sparqld's load report
   (`N source files loaded; M source files failed`). Run it with sparqld 0.1.7 or newer
   (see the skill's Prerequisite). If `sparqld` is missing or older, propose
   `cargo install sparqld` (with `--force` when upgrading) and do not treat the
-  check as passed until that version is available. Run it only through the
-  project's `control-loop` MCP server (the `sparqld` skill), set up in the local
-  scope, so it is not committed:
-  `claude mcp add --scope local control-loop -- sparqld mcp --pattern '<directory>/CONTROL-LOOP.md' --pattern '<directory>/STATE.md' --pattern '<directory>/contexts/**' <absolute project path>`,
-  where `<directory>` is the loop directory relative to the project root (no
-  prefix for the root). Its tool appears from the next session on. Where that
-  server is not available (a worktree, or before the next session), report that
-  the check waits for it.
+  check as passed until that version is available. Run it through the
+  project's `control-loop` MCP server (the `sparqld` skill), set up locally so it
+  is not committed:
+  - Claude Code: `claude mcp add --scope local control-loop -- sparqld mcp --pattern '<directory>/CONTROL-LOOP.md' --pattern '<directory>/STATE.md' --pattern '<directory>/contexts/**' <absolute project path>`
+  - OpenCode: `opencode mcp add control-loop -- sparqld mcp --pattern '<directory>/CONTROL-LOOP.md' --pattern '<directory>/STATE.md' --pattern '<directory>/contexts/**' <absolute project path>`, or run a one-shot HTTP server (`sparqld --no-watch --port <port> --pattern ... <absolute project path>`) and `POST` `check.rq` with `Content-Type: application/sparql-query` to `http://127.0.0.1:<port>/` (root path `/`, not `/sparql` or `/query`).
+
+  Here `<directory>` is the loop directory relative to the project root (no
+  prefix for the root). When a repository has nested or sibling loops, load them
+  together with `--pattern '**/CONTROL-LOOP.md' --pattern '**/STATE.md' --pattern '<shared>/contexts/**'`
+  using one `contexts/control-loop.jsonld` file (`C02`). An MCP server's tool appears from the next session on. Where that
+  server is not available (a worktree, or before the next session) and no one-shot
+  HTTP run was executed, report that the check waits for it.
