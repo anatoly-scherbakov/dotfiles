@@ -14,9 +14,17 @@ and reports; it edits the file only when the user asks for the fixes.
    a sensor or actuator the loop gained or lost.
 4. Compare the project's `contexts/` with this skill's. An older copy is a finding.
 5. Look for gaps in the loop's design. Each is a finding:
-   - a clause with no verified check;
+   - a clause with no verified check (missing observability);
+   - an uncontrollable clause that no actuator or escalation path can move toward
+     the set point (missing controllability);
+   - an open-loop actuator whose effect no sensor reads back, so the loop cannot
+     verify that the action closed the gap (`C10`);
    - an actuator whose `action` is `propose` although its gate comes after the work
      starts (the loop waits for a person it does not need);
+   - a predictable `Disturbance` with no feedforward pre-check or sensor mitigation;
+   - a sensor with known dead time or mid-update noise and no `MeasurementNoise`
+     mitigation (settle window, consecutive reads, or in-flight `owner` wait) to
+     prevent chatter or duplicate actuation;
    - no work-in-progress limit on an actuator whose output waits for people;
    - `trigger: gaps` without a `WorkInProgressLimit` that bounds gap workers (the
      dispatch has no bound);
