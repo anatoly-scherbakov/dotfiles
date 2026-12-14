@@ -50,7 +50,10 @@ the `review` mode checks against them. Cite a rule by its number.
   yes, or the standing approval that removed it. `action` says what the loop does when
   a gap needs this actuator: `act` when the loop may start the work now, because the
   gate comes later (an agent opens a pull request and the review is the gate);
-  `propose` when a person must decide before anything starts.
+  `propose` when a person must decide before anything starts. Actuation is
+  closed-loop: an actuator finishing (opening a pull request, starting a job, or
+  sending a message) never closes a gap; a sensor and check must observe the target
+  state holding in the system.
 - `C11` The `clock` has a `sample-period` (an `xsd:duration`, such as `PT45M`) and a
   `mechanism`. When the `do` mode runs the loop, the mechanism says so, and the
   sample period is the interval it schedules. An optional `window`
