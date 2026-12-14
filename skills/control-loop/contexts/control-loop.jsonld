@@ -24,6 +24,11 @@
       "@type": "@id",
       "@container": "@set"
     },
+    "adapted-loop": {
+      "@id": "control:adapted-loop",
+      "@type": "@id",
+      "@container": "@set"
+    },
     "reference-inputs": {
       "@id": "control:reference-inputs",
       "@container": "@set"
