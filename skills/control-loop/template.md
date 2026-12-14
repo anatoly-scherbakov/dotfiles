@@ -46,11 +46,21 @@ controllers:
   - $type: Controller
     role: <how it picks the next action>
 
+# Cascade control (C19): omit if this loop sets no inner loop's set point.
 inner-loop:
-  - $type: ControlLoop
+  - $id: <the inner loop's file URL>#loop
+    $type: ControlLoop
     name: <inner loop name>
     system: <what the inner loop controls>
     definition: <the inner loop's own file>
+
+# Adaptive control (C20): include on an outer adaptive loop that observes and evolves a faster loop.
+# adapted-loop:
+#   - $id: <the adapted loop's file URL>#loop
+#     $type: ControlLoop
+#     name: <adapted loop name>
+#     system: <what the adapted loop controls>
+#     definition: <the adapted loop's own file>
 
 actuators:
   - $id: "#actuator-<name>"
