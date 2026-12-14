@@ -16,7 +16,7 @@ SELECT DISTINCT ?problem ?subject ?detail WHERE {
   }
   UNION
   {
-    VALUES ?reference { control:covers control:breaks control:loop control:inner-loop sosa:madeBySensor sosa:madeByActuator }
+    VALUES ?reference { control:covers control:breaks control:loop control:inner-loop control:adapted-loop sosa:madeBySensor sosa:madeByActuator }
     ?resource ?reference ?subject .
     FILTER NOT EXISTS { ?subject a ?type }
     BIND("dangling reference" AS ?problem)
@@ -46,9 +46,19 @@ SELECT DISTINCT ?problem ?subject ?detail WHERE {
   }
   UNION
   {
-    { SELECT (MAX(?seen) AS ?newest) WHERE { ?any a sosa:Observation ; sosa:resultTime ?seen } }
-    { SELECT ?subject (MAX(?seen) AS ?latest) WHERE { ?any a sosa:Observation ; sosa:madeBySensor ?subject ; sosa:resultTime ?seen } GROUP BY ?subject }
-    ?clock control:sample-period ?period .
+    {
+      SELECT ?loop (MAX(?seen) AS ?newest) WHERE {
+        ?state control:loop ?loop ; control:observations ?any .
+        ?any a sosa:Observation ; sosa:resultTime ?seen .
+      } GROUP BY ?loop
+    }
+    {
+      SELECT ?loop ?subject (MAX(?seen) AS ?latest) WHERE {
+        ?state control:loop ?loop ; control:observations ?any .
+        ?any a sosa:Observation ; sosa:madeBySensor ?subject ; sosa:resultTime ?seen .
+      } GROUP BY ?loop ?subject
+    }
+    ?loop control:clock/control:sample-period ?period .
     FILTER(?newest - ?latest > xsd:dayTimeDuration(STR(?period)))
     BIND("stale observation" AS ?problem)
     BIND(STR(?latest) AS ?detail)
@@ -59,6 +69,16 @@ SELECT DISTINCT ?problem ?subject ?detail WHERE {
     ?actuation control:status "closed" .
     BIND("closed gap left in the state file" AS ?problem)
     BIND("" AS ?detail)
+  }
+  UNION
+  {
+    ?subject a control:ControlLoop ;
+             control:adapted-loop ?inner ;
+             control:clock/control:sample-period ?outerPeriod .
+    ?inner control:clock/control:sample-period ?innerPeriod .
+    FILTER(xsd:dayTimeDuration(STR(?outerPeriod)) <= xsd:dayTimeDuration(STR(?innerPeriod)))
+    BIND("adaptive loop not slower than adapted loop" AS ?problem)
+    BIND(CONCAT(STR(?outerPeriod), " <= ", STR(?innerPeriod)) AS ?detail)
   }
 }
 ORDER BY ?problem ?subject
