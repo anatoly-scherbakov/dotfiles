@@ -18,7 +18,9 @@ turn and the turn its result arrives in) and a few lines of context.
 
 ## One cycle, in the session
 
-1. **Clock.** Run `CronList` and look for jobs whose prompt is the one above. Do this
+1. **Clock.** Run `CronList` (or in OpenCode, `tools.automation.list`, using
+   `tools.automation.create`/`delete` below — including zero-token Code Mode
+   watchers when `trigger: gaps`) and look for jobs whose prompt is the one above. Do this
    first, so a failed cycle still has a next one.
    - **Backstop.** When no recurring job has that prompt, create one
      (`CronCreate`, `recurring: true`) every 3 hours, only on the hours of the
@@ -102,12 +104,40 @@ check; it only dispatches. The session starts the dispatch's jobs as in step 3.
   `attempts` to 0. A gap kept where `memory` says records `attempts` and `retry-after` in the
   shape `memory` defines.
 
+## Nested loops (one session per loop)
+
+Every control loop runs in its own agent session, on its own clock, with its own
+`CONTROL-LOOP.md` and `STATE.md`. Never fold an outer loop's work into an inner
+loop's tick. Nested loops communicate only in two ways:
+
+- **Modifying files:** an adaptive outer loop (`C20`) reads the faster loop's
+  `CONTROL-LOOP.md`, `STATE.md`, cycle history and independent channels, edits the
+  faster loop's `CONTROL-LOOP.md`, watcher filters, checks or scripts (stopping at
+  its actuator's gate, preferring deterministic checks or fixes over prose, and
+  validating with `check.rq`), or raises a standalone ADR where the supervisor
+  reads decisions for policy, gate, limit or guardrail changes. Each loop remains
+  the sole writer of its own `STATE.md`.
+- **Passing messages:** a cascade outer loop (`C19`) sends a message to the inner
+  loop's session to deliver a reference input; an adaptive outer loop (`C20`) sends
+  a message to the faster loop's session whenever it changes the faster loop's
+  `CONTROL-LOOP.md` or scripts so the faster loop reloads them.
+  In OpenCode, create a peer loop session with
+  `opencode api post /api/session --data '{"title":"<name>","location":{"directory":"<absolute-repo-path>"}}'`
+  (using `location.directory`, or move it with `tools.opencode.session.move` before
+  prompting), and message a peer session with
+  `opencode api post /api/session/<sessionID>/prompt --data '{"text":"..."}'`
+  (or `tools.automation.create` with `to: { session: "<sessionID>" }`).
+
 ## Between cycles
 
 - **A background report** (a sensor agent or a worker agent finishes) is part of the
   loop, not a message to relay. Run a cycle now (steps 2–4), with the report in the
   cycle agent's brief, or keep the report for the cycle agent that is running now.
   With `trigger: gaps` the cycle is a dispatch. Do not handle it in the session.
+- **A message from an outer loop** (a cascade reference input or an alert from an
+  adaptive loop that `CONTROL-LOOP.md` or a script changed): if the clock changed,
+  re-arm the schedule in step 1, then run a cycle now with the message in the cycle
+  agent's brief so step 1 reads the updated `CONTROL-LOOP.md`.
 - **A question from the supervisor** is a job: start an agent for its research at once; the session writes only the card from the agent's report.
 - **Every turn** of the session, whatever started it (a user message, a compaction
   summary, a report), runs `CronList` first. When no one-shot job for this loop is
@@ -148,7 +178,10 @@ unblocked gaps in step 4; its report names each gap that opened or closed.
    reports from the brief first.
 2. **Sense.** Run each sensor's `reads` that is a command, a query or an API call.
    For a sensor that is an agent, return a job with its brief, at most one per
-   sensor: only when the state file holds no running task id for it.
+   sensor: only when the state file holds no running task id for it. Every `full`
+   cycle updates all sensors' timestamps in `STATE.md` together; never re-stamp a
+   single sensor outside a `full` cycle, or `check.rq` flags the other sensors as
+   stale relative to `sample-period`.
 3. **Compare.** Run each check: its `command` for a verified check, its `judge` for
    an inferred one. A clause holds when every check that covers it passes. A gap
    that waits on a person is a reading: check the thread, card or pull request it
