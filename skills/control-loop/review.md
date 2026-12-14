@@ -7,8 +7,8 @@ and reports; it edits the file only when the user asks for the fixes.
    upgrade if missing or outdated; do not run the check until that version is
    available (or the user declines—then report that the check could not run).
 1. Run the check (`C18`). Each row is a finding.
-2. Check the file against each rule `C01`–`C17` and `C19`. Each breach is a finding, with its
-   rule number.
+2. Check the file against each rule `C01`–`C17`, `C19` and `C20`. Each breach is a
+   finding, with its rule number.
 3. Read the live definitions again (`C15`) and compare. Each difference is a finding:
    a `definition` link to a file that is gone, a limit, gate or schedule that changed,
    a sensor or actuator the loop gained or lost.
@@ -21,7 +21,18 @@ and reports; it edits the file only when the user asks for the fixes.
    - `trigger: gaps` without a `WorkInProgressLimit` that bounds gap workers (the
      dispatch has no bound);
    - no `state` file, so the loop forgets what it reported when its session is
-     compacted or closed.
+     compacted or closed;
+   - a loop that tries to diagnose and rewrite itself inside its own tick instead of
+     separating adaptation into a slower outer loop (`C20`);
+   - an operational loop with no companion adaptive loop (`adapted-loop` pointing to
+     it) watching for missed events, stalls, backlog drift, retries or wasted wakes,
+     leaving the supervisor to play the outer loop (`C20`);
+   - an adaptive loop whose `sample-period` is not strictly slower than its
+     `adapted-loop`, or whose actuators do not separate in-scope controller fixes
+     (`action: act` + alerting the adapted loop's session) from supervisor-gated ADR
+     proposals (`action: propose`);
+   - multiple loops in one repository with duplicate `contexts/control-loop.jsonld`
+     files loaded into the same `sparqld` dataset (`C02`).
 
 Report the findings grouped by kind, each with the line or node it concerns and the
 fix. Update the Coverage section (`C17`) only as part of applying fixes.
