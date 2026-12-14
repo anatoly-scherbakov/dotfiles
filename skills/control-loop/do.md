@@ -183,9 +183,13 @@ unblocked gaps in step 4; its report names each gap that opened or closed.
    single sensor outside a `full` cycle, or `check.rq` flags the other sensors as
    stale relative to `sample-period`.
 3. **Compare.** Run each check: its `command` for a verified check, its `judge` for
-   an inferred one. A clause holds when every check that covers it passes. A gap
-   that waits on a person is a reading: check the thread, card or pull request it
-   waits on every cycle, and close the gap when the person has acted.
+   an inferred one. A clause holds when every check that covers it passes.
+   Actuation is closed-loop (`C10`): an actuator finishing (opening a pull request,
+   starting a job, or posting a message) never closes a gap; keep the gap open with
+   its `owner` until a sensor and check verify that the target state holds in the
+   live system. A gap that waits on a person is a reading: check the thread, card
+   or pull request it waits on every cycle, and close the gap when the person has
+   acted.
 4. **Act.** For each clause that does not hold, and each gap a sensor reported that
    has no owner in the state file, pick the actuator whose `output` fixes it:
    - `action: act`: return a job, one per gap, whose brief holds the facts already
