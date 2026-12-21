@@ -65,6 +65,9 @@
   stale.
 - Before citing a rule as a restriction, quote it from its file in that turn;
   a rule recalled from a summary is unverified.
+- Before drafting a question to a colleague or vendor about whether a tool
+  supports a feature or workaround, check its public docs, CLI help, and
+  installed files (and test locally when safe) first.
 
 ## Diagnosing causes
 
@@ -279,6 +282,9 @@
 - In zsh, quote every URL or argument that contains `?`, `*` or `[`
   (`gh api "repos/o/r/contents/f?ref=b"`): unquoted, zsh treats it as a glob
   and aborts the command with "no matches found".
+- In zsh, never pass Markdown text with backticks inside a double-quoted shell
+  argument; pass it via a single-quoted heredoc (`<<'EOF'`), single quotes, or
+  a file so zsh cannot execute backticked tokens as command substitution.
 
 ## Timestamps
 
