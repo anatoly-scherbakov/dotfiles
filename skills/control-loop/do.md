@@ -20,7 +20,7 @@ turn and the turn its result arrives in) and a few lines of context.
 
 1. **Clock.** Run `CronList` (or in OpenCode, `tools.automation.list`, using
    `tools.automation.create`/`delete` below — including zero-token Code Mode
-   watchers when `trigger: gaps`) and look for jobs whose prompt is the one above. Do this
+   watchers, see [Watchers](#watchers-zero-token-gates)) and look for jobs whose prompt is the one above. Do this
    first, so a failed cycle still has a next one.
    - **Backstop.** When no recurring job has that prompt, create one
      (`CronCreate`, `recurring: true`) every 3 hours, only on the hours of the
@@ -67,6 +67,28 @@ turn and the turn its result arrives in) and a few lines of context.
    and complete before you merge.
 4. **Report.** Pass the cycle agent's report to the supervisor as it is. When it says
    nothing is new, say so in one line.
+
+## Watchers (zero-token gates)
+
+Event and gate watchers (human replies, incoming messages, build status, queues)
+must cost zero tokens while idle so they can check frequently (seconds to a minute
+for human-facing inputs) without waking a model on quiet ticks. Keep prompt-driven
+timers only for the slow backstop / full-cycle schedule.
+
+- **OpenCode:** Use `tools.automation.create` with `action: { type: "code" }`
+  (Code Mode JavaScript returning `{ state }` silently when idle and
+  `{ state, send: { prompt } }` only on a new hit), `action: { type: "shell" }`,
+  or `trigger: { type: "event" }` when an MCP server pushes events. Never use
+  `action: { type: "prompt" }` for a gate watcher.
+- **Claude Code:** Use the `Monitor` tool with a background watcher script that
+  prints a stdout line only on a real event (silence costs zero tokens). Reserve
+  `CronCreate` for the slow backstop timer: every `CronCreate` tick wakes the
+  model.
+- **Codex (CLI and App):** Neither offers a native zero-token watcher — `codex`
+  CLI has no built-in scheduler, and Codex App automations (including Thread
+  Automations) wake the model on every tick. Run the gate script in an external
+  OS watcher (`systemd --user`, `launchd`, or `cron`) and invoke `codex exec`
+  (or `codex resume` / `codex app-server`) only when the gate detects a change.
 
 ## Gap trigger (`trigger: gaps`)
 
