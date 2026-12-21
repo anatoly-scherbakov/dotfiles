@@ -39,6 +39,10 @@ and reports; it edits the file only when the user asks for the fixes.
      `adapted-loop`, or whose actuators do not separate in-scope controller fixes
      (`action: act` + alerting the adapted loop's session) from supervisor-gated ADR
      proposals (`action: propose`);
+   - a gate or event watcher implemented as a prompt-driven timer instead of a
+     zero-token watcher (`action.type: "code"` / `"shell"` / `"event"` in OpenCode,
+     `Monitor` in Claude Code, or an external OS gate invoking `codex exec` in
+     Codex), adding latency and waking the model on idle ticks (`C20`);
    - multiple loops in one repository with duplicate `contexts/control-loop.jsonld`
      files loaded into the same `sparqld` dataset (`C02`).
 
