@@ -127,6 +127,11 @@
         create: true
         force: true
         path: opencode/cli.json
+    ~/.config/opencode/plugins/window-urgency:
+        relink: true
+        create: true
+        force: true
+        path: opencode/plugins/window-urgency
     ~/.config/wireplumber/main.lua.d/51-audio-routing.lua:
         relink: true
         create: true
