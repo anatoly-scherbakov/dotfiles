@@ -106,8 +106,9 @@ the `review` mode checks against them. Cite a rule by its number.
     the adapted loop's `sample-period` (time-scale separation, checked by `check.rq`
     when both loops load together).
   - Its sensors read the adapted loop's `STATE.md`, `CONTROL-LOOP.md`, cycle
-    history and clock/watcher health (`lastOutcome`, timeouts, `nextDueAt`,
-    `expires`—a dead clock blinds the adapted loop), plus independent sweeps of the
+    history and clock/watcher health (watcher mode — zero-token vs prompt-driven —
+    polling lag, `lastOutcome`, timeouts, `nextDueAt`, `expires`—a dead or slow
+    clock blinds the adapted loop), plus independent sweeps of the
     channels or systems where missed events and stalls show up.
   - Its actuators separate in-scope controller fixes (`action: act`: edit the
     adapted loop's `CONTROL-LOOP.md`, watcher filters, checks, queries or scripts
