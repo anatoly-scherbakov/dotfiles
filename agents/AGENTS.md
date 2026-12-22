@@ -103,6 +103,11 @@
 
 ## Commits and attribution
 
+- Before committing non-trivial code changes, run two independent read-only
+  review subagents in parallel against the full diff. Pick two different model
+  families — and different from your own family when available — falling back
+  to whatever distinct families the current setup exposes. Resolve valid
+  findings and re-run checks before committing.
 - Never use the `codex/` prefix when creating Git branches. Follow the
   repository naming convention, or use a descriptive branch name without
   that prefix.
