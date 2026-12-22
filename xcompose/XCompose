@@ -51,6 +51,8 @@
 # Empty set
 <Multi_key> <KP_0> <slash> : "∅"
 <Multi_key> <slash> <KP_0> : "∅"
+<Multi_key> <0> <slash> : "∅"
+<Multi_key> <slash> <0> : "∅"
 
 <Multi_key> <U2282> <slash> : "⊄"
 <Multi_key> <U2282> <KP_Divide> : "⊄"
