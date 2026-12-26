@@ -52,9 +52,9 @@ comment's author and gist, if any.
 Ask about the whole batch in one structured question call, one question per
 notification. The question text carries the verbatim title, the URL, and, for
 a pull request, merge state and the user's approval. Offer four options: always
-include **Done**, **Skip**, and **Open**; fill the remaining slot with the
-first applicable pull request action below (listed first), or **Unsubscribe**
-when none applies:
+include **Done** and **Skip**; the third is **Review in a session** where it
+applies, otherwise **Open**; fill the remaining slot with the first applicable
+merge or approval below (listed first), or **Unsubscribe** when none applies:
 
 - **Merge stack** (open pull request the user's own guidance marks as
   mergeable from triage; list it first). Offer it only on the top pull
@@ -75,6 +75,9 @@ when none applies:
 - **Approve & unsubscribe** (open pull request by someone else that the user
   has not approved; list it first unless a merge applies). Where the user's own
   guidance keeps subscriptions on approval, offer **Approve** instead.
+- **Review in a session** (open pull request by another person, not a bot). It
+  starts a session in that repository's local checkout, which reports a verdict
+  before it posts anything. Clear the thread once the session has started.
 - **Done**: clear it from the inbox.
 - **Unsubscribe**: unsubscribe from the thread, then clear it. A later
   mention, or the user's own comment or review, subscribes them again.
