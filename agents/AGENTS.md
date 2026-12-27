@@ -108,6 +108,8 @@
   families — and different from your own family when available — falling back
   to whatever distinct families the current setup exposes. Resolve valid
   findings and re-run checks before committing.
+- In a repository with a GitHub remote, commit with my GitHub noreply address,
+  also when you commit without the `commit` skill; its Rules say how to set it.
 - Never use the `codex/` prefix when creating Git branches. Follow the
   repository naming convention, or use a descriptive branch name without
   that prefix.
