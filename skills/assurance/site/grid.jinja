@@ -1,0 +1,60 @@
+{%- macro explained(id, text) -%}
+<a class="footnote-ref" href="#{{ id }}">{{ text }}</a>
+{%- endmacro -%}
+{%- macro axis_heading(position) -%}
+{%- set id = position.position.split('/')[-1] -%}
+<div markdown="span">{{ explained('about-' ~ id, position.label) }}</div><div id="about-{{ id }}" hidden markdown="block"><p markdown="span">{{ position.comment }}</p></div>
+{%- endmacro -%}
+{%- set axes = stored_sparql('assurance/axes.rq').rows -%}
+{%- set claims = stored_sparql('assurance/claims.rq').rows -%}
+{%- set all_evidence = stored_sparql('assurance/evidence.rq').rows -%}
+{%- set all_notes = stored_sparql('assurance/notes.rq').rows -%}
+{%- set methods = axes | selectattr('axis', 'equalto', 'method') | list -%}
+{%- set scopes = axes | selectattr('axis', 'equalto', 'scope') | list -%}
+{%- for claim in claims %}
+{%- set evidence = all_evidence | selectattr('claim', 'equalto', claim.claim) | list -%}
+{%- set notes = all_notes | selectattr('claim', 'equalto', claim.claim) | list %}
+
+**Claim:** {{ claim.statement }}
+
+<div class="md-typeset__scrollwrap" markdown="block"><div class="md-typeset__table" markdown="block"><table class="assurance" markdown="block">
+<thead markdown="block"><tr markdown="block"><td></td>{% for method in methods %}<th scope="col" markdown="block">{{ axis_heading(method) }}</th>{% endfor %}</tr></thead>
+<tbody markdown="block">
+{% for scope in scopes -%}
+<tr markdown="block"><th scope="row" markdown="block">{{ axis_heading(scope) }}</th>
+{%- for method in methods -%}
+{%- set items = evidence | selectattr('scope', 'equalto', scope.position) | selectattr('method', 'equalto', method.position) | list -%}
+{%- set states = items | map(attribute='state') | list -%}
+{%- set color = 'red' if 'failing' in states else 'yellow' if 'in doubt' in states else 'green' -%}
+{%- if items -%}
+<td class="assurance-{{ color }}" markdown="block">
+{%- for item in items -%}
+{%- set doubts = notes | selectattr('evidence', 'equalto', item.evidence) | map(attribute='text') | list -%}
+<div class="assurance-item" markdown="block"><div markdown="span">[{{ item.technique }}](techniques.md#{{ item.kind.split('/')[-1] }})</div>{%- set reason = 'reason-' ~ item.evidence.split('#')[-1] -%}
+<div markdown="span">{{ explained(reason, item.state) }}</div><div id="{{ reason }}" hidden markdown="block">
+{%- if item.state != 'in doubt' or not doubts -%}
+<p markdown="span">{{ item.statement }}</p>
+{%- endif -%}
+{%- for doubt in doubts %}<p markdown="span">{{ doubt }}</p>{% endfor -%}
+{%- if item.link %}<p markdown="span"><a href="{{ item.link | e }}">Evidence</a></p>{% endif -%}
+</div></div>
+{%- endfor -%}
+</td>
+{%- else -%}
+<td></td>
+{%- endif -%}
+{%- endfor -%}
+</tr>
+{% endfor -%}
+</tbody></table></div></div>
+{% for kind, heading in [('doubt', 'Open doubts about the whole project'), ('assumption', 'Assumptions'), ('not planned', 'Not planned')] -%}
+{%- set entries = notes | selectattr('kind', 'equalto', kind) | list -%}
+{%- if entries %}
+**{{ heading }}**
+
+{% for entry in entries -%}
+- {{ entry.text }}
+{% endfor -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endfor %}
