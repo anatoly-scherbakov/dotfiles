@@ -1,0 +1,106 @@
+PREFIX assurance: <urn:assurance:vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX earl: <http://www.w3.org/ns/earl#>
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+PREFIX rlog: <http://persistence.uni-leipzig.org/nlp2rdf/ontologies/rlog#>
+PREFIX schema: <http://schema.org/>
+SELECT DISTINCT ?problem ?subject ?detail WHERE {
+  {
+    ?entry a rlog:Entry ; rlog:resource ?subject ; rlog:message ?detail .
+    BIND("load error" AS ?problem)
+  }
+  UNION
+  {
+    { ?resource ?subject ?object } UNION { ?resource ?predicate ?subject }
+    FILTER(isIRI(?subject) && STRSTARTS(STR(?subject), "urn:assurance:undefined/"))
+    BIND("undefined term" AS ?problem)
+  }
+  UNION
+  {
+    FILTER NOT EXISTS { ?argument a gsn:Argument ; gsn:contains/a gsn:Goal }
+    BIND("no claims loaded" AS ?problem)
+  }
+  UNION
+  {
+    ?argument a gsn:Argument ; gsn:contains ?subject .
+    FILTER NOT EXISTS { ?subject gsn:supportedBy/a gsn:Solution }
+    BIND("claim without wanted evidence" AS ?problem)
+  }
+  UNION
+  {
+    ?subject a gsn:Solution .
+    FILTER NOT EXISTS { ?subject assurance:technique/assurance:scope ?scope }
+    BIND("evidence without a grid cell" AS ?problem)
+  }
+  UNION
+  {
+    ?argument a gsn:Argument ; gsn:contains ?subject .
+    ?another a gsn:Argument ; gsn:contains ?other .
+    FILTER(STR(?subject) > STR(?other))
+    BIND("more than one claim" AS ?problem)
+  }
+  UNION
+  {
+    ?claim gsn:supportedBy ?subject, ?other .
+    ?subject assurance:technique ?technique .
+    ?other assurance:technique ?technique .
+    FILTER(STR(?subject) > STR(?other) || (isBlank(?subject) && ?subject != ?other))
+    BIND("technique used more than once" AS ?problem)
+    BIND(STR(?technique) AS ?detail)
+  }
+  UNION
+  {
+    ?subject a gsn:Solution ; assurance:technique ?first, ?second .
+    FILTER(STR(?first) < STR(?second))
+    BIND("evidence with more than one technique" AS ?problem)
+  }
+  UNION
+  {
+    VALUES (?property ?expected) {
+      (gsn:contains "Claim")
+      (gsn:supportedBy "Evidence")
+      (gsn:inContextOf "Assumption or Justification")
+    }
+    ?owner ?property ?subject .
+    FILTER NOT EXISTS {
+      ?subject a ?class .
+      FILTER(
+        (?property = gsn:contains && ?class = gsn:Goal) ||
+        (?property = gsn:supportedBy && ?class = gsn:Solution) ||
+        (?property = gsn:inContextOf && ?class IN (gsn:Assumption, gsn:Justification))
+      )
+    }
+    BIND("wrong or no $type" AS ?problem)
+    BIND(?expected AS ?detail)
+  }
+  UNION
+  {
+    ?subject a gsn:Solution ; gsn:refersTo ?first, ?second .
+    FILTER(STR(?first) < STR(?second) || (isBlank(?first) && isBlank(?second) && ?first != ?second))
+    BIND("evidence with more than one result" AS ?problem)
+  }
+  UNION
+  {
+    ?evidence a gsn:Solution ; gsn:refersTo ?subject .
+    FILTER NOT EXISTS { ?subject earl:outcome ?outcome ; schema:url ?link ; dcterms:date ?date }
+    BIND("result without an outcome, a link or a date" AS ?problem)
+    BIND(STR(?evidence) AS ?detail)
+  }
+  UNION
+  {
+    { ?subject gsn:challenges ?target }
+    UNION { ?argument gsn:contains ?subject }
+    UNION { ?target gsn:supportedBy ?subject }
+    UNION { ?target gsn:inContextOf ?subject }
+    FILTER NOT EXISTS { ?subject gsn:statement ?text }
+    BIND("no statement" AS ?problem)
+    BIND(STR(?target) AS ?detail)
+  }
+  UNION
+  {
+    ?subject gsn:statement ?first, ?second .
+    FILTER(STR(?first) < STR(?second))
+    BIND("same $id used twice" AS ?problem)
+  }
+}
+ORDER BY ?problem ?subject
