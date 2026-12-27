@@ -112,3 +112,7 @@ or source lines, when a stable target directly supports the linked claim.
 
 **MK29**: Give table row-group headings a distinct background so readers can
 recognize the groups in every supported color scheme.
+
+**MK30**: Explain a table header, color, symbol or state where it appears, with a
+link or a tooltip on the element itself. Do not put a legend above, below or
+beside the content that it explains.
