@@ -1,0 +1,8 @@
+PREFIX assurance: <urn:assurance:vocab/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?kind ?technique ?comment ?more ?tells ?misses WHERE {
+  ?kind a assurance:Technique ; rdfs:label ?technique ; rdfs:comment ?comment ;
+    assurance:tells ?tells ; assurance:misses ?misses .
+  OPTIONAL { ?kind rdfs:seeAlso ?more }
+}
+ORDER BY ?technique
