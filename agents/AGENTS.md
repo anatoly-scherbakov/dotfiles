@@ -68,6 +68,14 @@
 - Before drafting a question to a colleague or vendor about whether a tool
   supports a feature or workaround, check its public docs, CLI help, and
   installed files (and test locally when safe) first.
+- When a fetch tool cannot read a web source (404, block, timeout, unreadable
+  PDF), always open it in my system Chrome (in Claude Code: Claude in Chrome)
+  before you report it as unreadable or use a weaker source. If the link is
+  dead, look for another copy there. This is for reading sources; *Browser
+  Validation* still governs pages we build.
+- Before you state a fact about published work (a paper, standard, method or
+  tool), check it online in that turn and link the source. Never offer it "from
+  memory". Before you reuse a term from a source, read how the source defines it.
 
 ## Diagnosing causes
 
