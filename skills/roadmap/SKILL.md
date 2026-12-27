@@ -10,6 +10,9 @@ requested. Run an external refresh only when explicitly requested or when the
 project documents it as a prerequisite.
 When creating or updating a roadmap in a project documented with MkDocs, include
 a visualization on its roadmap page, generated from the roadmap data.
+Put only the title and the visualization on that page. Keep task descriptions in
+the data; do not print them, task lists, or the goal again as text. Check that the
+visualization is readable in the light and dark color schemes.
 Read the project's root `roadmap.md` for its roadmap model, queries, and any
 project-specific refresh command. For a new roadmap, use the default model
 below unless the user or project specifies another. Document the model and
