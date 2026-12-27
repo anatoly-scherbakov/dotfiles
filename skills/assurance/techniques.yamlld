@@ -1,0 +1,310 @@
+"@context": urn:assurance:context
+
+$included:
+  # Methods: the columns of the grid
+  - $id: methods:look
+    $type: Method
+    label: Look
+    comment: A person reads or tries it & judges the result.
+    order: 1
+  - $id: methods:analyse
+    $type: Method
+    label: Analyse without running
+    comment: A tool examines code, configuration or output & finds known kinds of problems.
+    order: 2
+  - $id: methods:picked
+    $type: Method
+    label: Run cases you picked
+    comment: >-
+      A person picked the inputs that matter to the claim, so the expected result of each case is
+      known. Random values that do not affect the result do not change this.
+    order: 3
+  - $id: methods:not-picked
+    $type: Method
+    label: Run cases you did not pick
+    comment: >-
+      A generator or real use supplies the inputs that matter to the claim, so the check is a rule
+      that must hold for any input. A fixed seed does not change this.
+    order: 4
+  - $id: methods:prove
+    $type: Method
+    label: Prove
+    comment: Logic or an exhaustive search covers every case, under stated assumptions.
+    order: 5
+  # Checks on other evidence: no column
+  - $id: methods:verify-evidence
+    $type: Method
+    label: Check the evidence
+    comment: Tells how far to trust other evidence, so it has no cell.
+
+  # Scopes: the rows of the grid
+  - $id: scopes:part
+    $type: Scope
+    label: One part
+    comment: One function, module or other unit, alone.
+    order: 1
+  - $id: scopes:together
+    $type: Scope
+    label: Parts together
+    comment: Several parts & the connections between them.
+    order: 2
+  - $id: scopes:system
+    $type: Scope
+    label: Whole system
+    comment: The complete software, in an environment that you control.
+    order: 3
+  - $id: scopes:world
+    $type: Scope
+    label: Real world
+    comment: Real users, data or devices, in conditions that you do not control.
+    order: 4
+
+  # Techniques
+  - $id: techniques:code-review
+    $type: Technique
+    label: Code review
+    comment: Someone other than the author reads the source code.
+    more: https://en.wikipedia.org/wiki/Code_review
+    method: methods:look
+    scope: scopes:part
+    tells: Someone other than the author finds the code & its intent sensible.
+    misses: What the reviewer did not think about.
+  - $id: techniques:type-checking
+    $type: Technique
+    label: Type checking
+    comment: A tool checks that the code uses each value as its type permits, without running it.
+    more: https://en.wikipedia.org/wiki/Type_system
+    method: methods:analyse
+    scope: scopes:part
+    tells: Values have the declared types on every path the checker covers.
+    misses: Wrong logic on values of the right type.
+  - $id: techniques:linting
+    $type: Technique
+    label: Linting
+    comment: A tool searches the source code for patterns that are known to cause trouble.
+    more: https://en.wikipedia.org/wiki/Lint_(software)
+    method: methods:analyse
+    scope: scopes:part
+    tells: Known bad patterns are absent.
+    misses: Every defect without a known pattern.
+  - $id: techniques:unit-tests
+    $type: Technique
+    label: Unit tests
+    comment: Automated tests run one part of the code alone, on examples with known results.
+    more: https://en.wikipedia.org/wiki/Unit_testing
+    method: methods:picked
+    scope: scopes:part
+    tells: The part gives the expected result for the cases you chose.
+    misses: The cases you did not choose.
+  - $id: techniques:property-based-tests
+    $type: Technique
+    label: Property-based tests
+    comment: A tool generates inputs for one part of the code & checks that a stated rule holds for each.
+    method: methods:not-picked
+    scope: scopes:part
+    tells: A written property held for many generated inputs.
+    misses: Inputs the generator did not reach; a wrong property.
+  - $id: techniques:fuzzing
+    $type: Technique
+    label: Fuzzing
+    comment: A tool sends random or malformed inputs to one part of the code & watches for crashes.
+    more: https://en.wikipedia.org/wiki/Fuzzing
+    method: methods:not-picked
+    scope: scopes:part
+    tells: Many malformed inputs caused no crash.
+    misses: Wrong results that do not crash.
+  - $id: techniques:code-proof
+    $type: Technique
+    label: Proof of code
+    comment: A mathematical argument, checked by a tool, shows that the code obeys its specification.
+    more: https://en.wikipedia.org/wiki/Formal_verification
+    method: methods:prove
+    scope: scopes:part
+    tells: The code matches its specification for all inputs.
+    misses: A wrong specification or a false assumption.
+  - $id: techniques:design-review
+    $type: Technique
+    label: Design review
+    comment: Readers examine how the parts are meant to work together, before or apart from the code.
+    more: https://en.wikipedia.org/wiki/Design_review
+    method: methods:look
+    scope: scopes:together
+    tells: Readers find the design sensible.
+    misses: Differences between the design & the code.
+  - $id: techniques:architecture-rules
+    $type: Technique
+    label: Architecture rules
+    comment: A tool checks which parts of the code may depend on which.
+    method: methods:analyse
+    scope: scopes:together
+    tells: Forbidden dependencies are absent.
+    misses: Wrong behaviour across allowed dependencies.
+  - $id: techniques:integration-tests
+    $type: Technique
+    label: Integration tests
+    comment: Automated tests run several parts together, on examples with known results.
+    more: https://en.wikipedia.org/wiki/Integration_testing
+    method: methods:picked
+    scope: scopes:together
+    tells: The parts work together in the chosen cases.
+    misses: Other interactions; differences between test doubles & real parts.
+  - $id: techniques:contract-tests
+    $type: Technique
+    label: Contract tests
+    comment: Automated tests check that both sides of an interface agree on what it accepts & returns.
+    more: https://martinfowler.com/bliki/ContractTest.html
+    method: methods:picked
+    scope: scopes:together
+    tells: Two sides agree on their interface in the chosen cases.
+    misses: Behaviour outside the contract.
+  - $id: techniques:stateful-property-tests
+    $type: Technique
+    label: Stateful property tests
+    comment: A tool generates sequences of actions & checks that a stated rule holds after them.
+    more: https://hypothesis.readthedocs.io/en/latest/stateful.html
+    method: methods:not-picked
+    scope: scopes:together
+    tells: A written property held for many generated sequences of actions.
+    misses: Sequences the generator did not reach.
+  - $id: techniques:model-checking
+    $type: Technique
+    label: Exhaustive check of a state machine (model checking)
+    comment: A tool explores every reachable state of a model of the design.
+    more: https://en.wikipedia.org/wiki/Model_checking
+    method: methods:prove
+    scope: scopes:together
+    tells: The design keeps the rule in every reachable state of the model.
+    misses: Differences between the model & the code.
+  - $id: techniques:manual-try
+    $type: Technique
+    label: Manual try (“looks OK”)
+    comment: A person runs the system & looks at what happens.
+    method: methods:look
+    scope: scopes:system
+    tells: It worked once, for one person.
+    misses: Everything that person did not try or notice.
+  - $id: techniques:configuration-checks
+    $type: Technique
+    label: Configuration checks
+    comment: A tool checks that the configuration of the system is complete & well formed.
+    method: methods:analyse
+    scope: scopes:system
+    tells: The configuration has a valid shape.
+    misses: Valid values that are wrong for this system.
+  - $id: techniques:output-validation
+    $type: Technique
+    label: Output validation
+    comment: A tool checks real output of the system against a schema or a set of rules.
+    method: methods:analyse
+    scope: scopes:system
+    tells: Real output has the required shape, for example by a schema or SHACL.
+    misses: Output with the right shape & wrong values.
+  - $id: techniques:fault-injection
+    $type: Technique
+    label: Fault injection
+    comment: A person causes a fault on purpose & watches how the system reacts.
+    more: https://en.wikipedia.org/wiki/Fault_injection
+    method: methods:picked
+    scope: scopes:system
+    tells: The system reacts correctly to the faults you put in.
+    misses: Faults you did not put in.
+  - $id: techniques:end-to-end-tests
+    $type: Technique
+    label: End-to-end tests
+    comment: Automated tests use the whole system as a user would, on examples with known results.
+    more: https://en.wikipedia.org/wiki/System_testing
+    method: methods:picked
+    scope: scopes:system
+    tells: The main user paths work in a test environment.
+    misses: Rare paths; differences from the real environment.
+  - $id: techniques:system-fuzzing
+    $type: Technique
+    label: System fuzzing
+    comment: A tool sends random or malformed inputs to the whole system & watches for crashes.
+    more: https://en.wikipedia.org/wiki/Fuzzing
+    method: methods:not-picked
+    scope: scopes:system
+    tells: Many malformed inputs to the whole system caused no crash.
+    misses: Wrong results that do not crash.
+  - $id: techniques:load-tests
+    $type: Technique
+    label: Load tests
+    comment: A tool puts the system under generated demand & measures how it responds.
+    more: https://en.wikipedia.org/wiki/Load_testing
+    method: methods:not-picked
+    scope: scopes:system
+    tells: The system meets its limits under the generated load.
+    misses: Real load with a different shape.
+  - $id: techniques:user-feedback
+    $type: Technique
+    label: User feedback
+    comment: Users report what they noticed while they used the system.
+    method: methods:look
+    scope: scopes:world
+    tells: What users noticed & chose to report.
+    misses: Problems that nobody noticed or reported.
+  - $id: techniques:field-trial
+    $type: Technique
+    label: Field trial
+    comment: Selected people use the system for real work, on chosen scenarios.
+    method: methods:picked
+    scope: scopes:world
+    tells: The chosen scenarios work with real devices, data or users.
+    misses: Scenarios & environments outside the trial.
+  - $id: techniques:canary-release
+    $type: Technique
+    label: Canary release
+    comment: A new version goes to a small share of the users first.
+    more: https://martinfowler.com/bliki/CanaryRelease.html
+    method: methods:not-picked
+    scope: scopes:world
+    tells: A small share of real use shows no new failures.
+    misses: Rare failures; failures that no signal shows.
+  - $id: techniques:monitoring
+    $type: Technique
+    label: Monitoring
+    comment: Tools measure the system continuously while people use it.
+    method: methods:not-picked
+    scope: scopes:world
+    tells: Real use stays within the limits you measure.
+    misses: Anything you do not measure; what users never did.
+  - $id: techniques:chaos-experiments
+    $type: Technique
+    label: Chaos experiments
+    comment: Faults are caused in the running system while real traffic supplies the inputs.
+    more: https://en.wikipedia.org/wiki/Chaos_engineering
+    method: methods:not-picked
+    scope: scopes:world
+    tells: Real use continues during the faults you injected.
+    misses: Other faults.
+  - $id: techniques:mutation-testing
+    $type: Technique
+    label: Mutation testing
+    comment: A tool puts small faults into the code & checks that the tests fail.
+    more: https://en.wikipedia.org/wiki/Mutation_testing
+    method: methods:verify-evidence
+    tells: The tests notice small injected faults.
+    misses: Whether the tests expect the right behaviour.
+  - $id: techniques:code-coverage
+    $type: Technique
+    label: Code coverage
+    comment: A tool records which code runs during the tests.
+    more: https://en.wikipedia.org/wiki/Code_coverage
+    method: methods:verify-evidence
+    tells: Which code the tests never run.
+    misses: Whether the tests check what they run.
+  - $id: techniques:continuous-integration
+    $type: Technique
+    label: Continuous integration
+    comment: A server repeats the checks on each change.
+    more: https://en.wikipedia.org/wiki/Continuous_integration
+    method: methods:verify-evidence
+    tells: The evidence is repeated on each change.
+    misses: Whether the evidence is good.
+  - $id: techniques:independent-review
+    $type: Technique
+    label: Independent review of evidence
+    comment: Someone other than the author examines the evidence itself.
+    method: methods:verify-evidence
+    tells: Someone other than the author accepts the evidence.
+    misses: What both people missed.
