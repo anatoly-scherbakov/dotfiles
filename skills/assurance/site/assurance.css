@@ -1,0 +1,36 @@
+/* Match the theme's own table style, which skips tables that have a class. */
+.md-typeset table.assurance {
+  font-size: 0.64rem;
+}
+
+.md-typeset table.assurance td,
+.md-typeset table.assurance th {
+  border: 0.05rem solid var(--md-typeset-table-color);
+  min-width: 5rem;
+  padding: 0.9375em 1.25em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-typeset table.assurance th {
+  font-weight: 700;
+}
+
+.md-typeset table.assurance .assurance-item + .assurance-item {
+  margin-top: 0.9375em;
+}
+
+.md-typeset table.assurance a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.md-typeset table.assurance a.footnote-ref {
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration-style: dotted;
+}
+
+.md-typeset table.assurance td.assurance-green { background-color: rgba(46, 160, 67, 0.3); }
+.md-typeset table.assurance td.assurance-yellow { background-color: rgba(230, 180, 0, 0.35); }
+.md-typeset table.assurance td.assurance-red { background-color: rgba(218, 54, 51, 0.3); }
