@@ -1,0 +1,24 @@
+PREFIX assurance: <urn:assurance:vocab/>
+PREFIX earl: <http://www.w3.org/ns/earl#>
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?claim ?evidence ?statement ?kind ?technique ?method ?scope ?state (SAMPLE(?url) AS ?link) WHERE {
+  ?claim a gsn:Goal ; gsn:supportedBy ?evidence .
+  ?evidence a gsn:Solution ; gsn:statement ?statement ; assurance:technique ?kind .
+  ?kind rdfs:label ?technique ; assurance:method ?method ; assurance:scope ?scope .
+  OPTIONAL { ?evidence gsn:refersTo/schema:url ?url }
+  BIND(EXISTS { ?evidence gsn:refersTo/earl:outcome earl:failed } AS ?failing)
+  BIND(EXISTS { ?evidence gsn:refersTo/earl:outcome earl:passed } AS ?passing)
+  BIND(EXISTS { ?evidence gsn:refersTo/earl:outcome earl:cantTell } AS ?unclear)
+  BIND(EXISTS {
+    ?doubt gsn:challenges ?evidence .
+    FILTER NOT EXISTS { ?doubt gsn:defeated true }
+  } AS ?doubted)
+  BIND(?failing || ?passing || ?unclear AS ?done)
+  BIND(
+    IF(?failing || !?done, "failing",
+    IF(?doubted || ?unclear, "in doubt", "passed")) AS ?state)
+}
+GROUP BY ?claim ?evidence ?statement ?kind ?technique ?method ?scope ?state
+ORDER BY ?claim ?technique ?evidence
