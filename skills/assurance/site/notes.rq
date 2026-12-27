@@ -1,0 +1,23 @@
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+SELECT DISTINCT ?claim ?evidence ?kind ?text WHERE {
+  ?claim a gsn:Goal .
+  {
+    ?claim gsn:supportedBy ?evidence .
+    ?doubt gsn:challenges ?evidence ; gsn:statement ?text .
+    FILTER NOT EXISTS { ?doubt gsn:defeated true }
+    BIND("evidence doubt" AS ?kind)
+  }
+  UNION
+  {
+    ?doubt gsn:challenges ?claim ; gsn:statement ?text .
+    FILTER NOT EXISTS { ?doubt gsn:defeated true }
+    BIND("doubt" AS ?kind)
+  }
+  UNION
+  {
+    VALUES (?class ?kind) { (gsn:Assumption "assumption") (gsn:Justification "not planned") }
+    ?claim gsn:inContextOf ?note .
+    ?note a ?class ; gsn:statement ?text .
+  }
+}
+ORDER BY ?claim ?evidence ?kind ?text
