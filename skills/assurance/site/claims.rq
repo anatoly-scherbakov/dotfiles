@@ -1,0 +1,6 @@
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+SELECT DISTINCT ?claim ?statement WHERE {
+  ?argument a gsn:Argument ; gsn:contains ?claim .
+  ?claim a gsn:Goal ; gsn:statement ?statement .
+}
+ORDER BY ?claim
