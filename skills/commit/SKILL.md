@@ -22,6 +22,7 @@ If you are already the delegated commit worker, proceed directly to the rules an
 - **One file per commit.** Never group multiple files into a single commit. Stage and commit each changed file separately.
 - **One-line commit message.** No body, no bullet lists. The subject line alone describes the change in that file.
 - **No co-authoring.** Do not add `Co-authored-by:` or similar trailers.
+- **GitHub noreply address.** In a repository with a GitHub remote, commit with the user's GitHub noreply address. Before the first commit, check that `git config user.email` ends in `@users.noreply.github.com`. If it does not, set it for that repository only: `git config user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"`.
 - **Issue ID prefix when known.** If an issue ID is provided or can be inferred from the current branch name, start the commit message with `[#ID]: ` (e.g. `[#171]: `). Otherwise omit the prefix.
 
 ## Resolving the issue ID
