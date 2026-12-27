@@ -448,6 +448,24 @@
         force: true
         path: skills/jeeves
 
+    "~/.claude/skills/python":
+        relink: true
+        create: true
+        force: true
+        path: skills/python
+
+    "~/.codex/skills/python":
+        relink: true
+        create: true
+        force: true
+        path: skills/python
+
+    "~/.gemini/config/skills/python":
+        relink: true
+        create: true
+        force: true
+        path: skills/python
+
     "~/.claude/skills/address-issue":
         relink: true
         create: true
