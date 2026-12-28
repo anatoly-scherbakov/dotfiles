@@ -19,21 +19,14 @@
       stderr: true
     - command: >-
         sudo install -D -m 0644
-        udev/70-keychron-keyboard.rules
+        udev/70-hid-devices.rules
+        /etc/udev/rules.d/70-hid-devices.rules
+        && sudo rm -f
+        /etc/udev/rules.d/70-sdinnovation-keyboard.rules
         /etc/udev/rules.d/70-keychron-keyboard.rules
         && sudo udevadm control --reload-rules
-      description: Installing the Keychron keyboard udev rule
-      quiet: true
-      stdin: true
-      stdout: true
-      stderr: true
-    - command: >-
-        sudo install -D -m 0644
-        udev/70-sdinnovation-keyboard.rules
-        /etc/udev/rules.d/70-sdinnovation-keyboard.rules
-        && sudo udevadm control --reload-rules
-        && sudo udevadm trigger --subsystem-match=usb --subsystem-match=hidraw
-      description: Installing the SDINNOVATION keyboard udev rule
+        && sudo udevadm trigger --subsystem-match=hidraw
+      description: Installing the HID device udev rule
       quiet: true
       stdin: true
       stdout: true
