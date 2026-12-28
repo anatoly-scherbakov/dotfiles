@@ -75,6 +75,19 @@ The rules match the `SDINNOVATION` USB manufacturer string, so they cover
 different product and firmware IDs. They grant access to the active desktop
 session through udev's `uaccess` mechanism.
 
+### Keychron keyboards
+
+To configure Keychron keyboards at https://launcher.keychron.com/, install the
+udev rule once after a fresh OS installation, then reconnect the keyboard:
+
+```shell
+sudo install -m 0644 udev/70-keychron-keyboard.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
+
+Without the rule, Chrome lists the keyboard in its device dialog but cannot
+open it. The rule matches the Keychron USB vendor ID `3434`.
+
 ### Intel AX201 Bluetooth passthrough to the win11 VM
 
 The internal Intel AX201 Bluetooth (`8087:0026`) is passed through to the
