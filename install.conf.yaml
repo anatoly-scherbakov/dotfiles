@@ -5,24 +5,6 @@
     - ~/.gemini/config/skills
 
 - link:
-    "~/.claude/skills/assurance":
-        relink: true
-        create: true
-        force: true
-        path: skills/assurance
-
-    "~/.codex/skills/assurance":
-        relink: true
-        create: true
-        force: true
-        path: skills/assurance
-
-    "~/.gemini/config/skills/assurance":
-        relink: true
-        create: true
-        force: true
-        path: skills/assurance
-
     "~/.claude/skills/control-loop":
         relink: true
         create: true
