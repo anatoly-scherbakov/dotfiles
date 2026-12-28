@@ -254,8 +254,8 @@
 ## GitHub notification triage
 
 - In `notifactory`, offer **Merge** for open PRs I authored in any repository
-  and for Dependabot PRs in the `iolanta-tech` and `jeeves-sh` orgs and my own
-  `anatoly-scherbakov` repositories.
+  and for Dependabot PRs in the `iolanta-tech` and `jeeves-sh` orgs, in
+  `digitalbazaar/pyld`, and in my own `anatoly-scherbakov` repositories.
 - In `notifactory`, approving a PR in the `w3c` org keeps my subscription:
   offer **Approve**, never **Approve & unsubscribe**.
 
