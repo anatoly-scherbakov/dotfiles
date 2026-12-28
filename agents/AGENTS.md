@@ -204,6 +204,18 @@
   `browser_click`, `browser_wait_for`, `browser_run_code_unsafe`). Never launch
   Google Chrome, `chromium-browser`, or any other browser yourself — including
   for CDP on port 9223.
+- **Never** open or close a Chromium window: it disrupts my work on this
+  machine. Reuse the window that is already open and work only in **tabs**:
+  - Start with `browser_tabs` `list`, then open your own tab with
+    `browser_tabs` `new`. Do not navigate a tab you did not open.
+  - Reuse your tab for later checks. When done, list the tabs again, since
+    indexes shift, and close only the tabs you opened with `browser_tabs`
+    `close`. Never close the last tab: that closes the window.
+  - Never call `browser_close`: it closes the browser and all its tabs.
+  - Never pass `isolatedContext` to `browser_tabs`, and never create a context,
+    window or browser in `browser_run_code_unsafe` (`newContext`, `launch`,
+    `window.open` with window features).
+  - If Playwright MCP cannot connect, ask me to run `playwright-chromium`.
 - **Never** substitute Chrome, naked Playwright, raw HTTP output, HTML/source
   inspection, or `curl` for browser validation.
 - The Playwright Chromium is signed in only to work systems. Never ask
