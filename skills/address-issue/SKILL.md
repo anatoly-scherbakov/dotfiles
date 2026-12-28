@@ -34,6 +34,8 @@ Use this skill to take a GitHub issue from report to local implementation. It co
    - When browser validation is required, save every Playwright snapshot,
      screenshot, trace, or other artifact under a unique `/tmp/...` path; never
      use the repository as the browser-output directory.
+   - In Playwright, reuse the open Chromium window: open and close only your own
+     tabs, never a window, and never call `browser_close`.
    - If a validation command fails because a tool is missing, prefer the repo's documented installation path.
    - If network is required, request approval and rerun the same command with network access.
    - Inspect generated output when the issue is about rendered docs, links, anchors, schemas, or generated artifacts.
