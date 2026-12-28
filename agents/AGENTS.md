@@ -111,6 +111,10 @@
 
 ## Commits and attribution
 
+- Never commit until I say so. Leave finished work uncommitted in the working
+  tree and report it. A request to build, fix or test something is not a request
+  to commit. This overrides *Act rather than ask*: a branch, push or PR that
+  needs a commit also waits for my word.
 - Before committing non-trivial code changes, run two independent read-only
   review subagents in parallel against the full diff. Pick two different model
   families — and different from your own family when available — falling back
