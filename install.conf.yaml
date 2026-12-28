@@ -4,6 +4,10 @@
     - ~/.agents/skills
     - ~/.gemini/config/skills
 
+- create:
+    ~/Downloads/Scans:
+        mode: 0700
+
 - link:
     "~/.claude/skills/control-loop":
         relink: true
@@ -339,6 +343,24 @@
         create: true
         force: true
         path: skills/print-label
+
+    "~/.claude/skills/scan":
+        relink: true
+        create: true
+        force: true
+        path: skills/scan
+
+    "~/.codex/skills/scan":
+        relink: true
+        create: true
+        force: true
+        path: skills/scan
+
+    "~/.gemini/config/skills/scan":
+        relink: true
+        create: true
+        force: true
+        path: skills/scan
 
     "~/.claude/skills/spawn-claude":
         relink: true
