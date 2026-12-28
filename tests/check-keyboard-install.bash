@@ -10,8 +10,7 @@ trap 'rm -rf "$temporary"' EXIT
 pairs=(
   "xkb/yeti:/usr/share/X11/xkb/symbols/yeti"
   "xkb/90-yeti-keyboard.conf:/etc/X11/xorg.conf.d/90-yeti-keyboard.conf"
-  "udev/70-sdinnovation-keyboard.rules:/etc/udev/rules.d/70-sdinnovation-keyboard.rules"
-  "udev/70-keychron-keyboard.rules:/etc/udev/rules.d/70-keychron-keyboard.rules"
+  "udev/70-hid-devices.rules:/etc/udev/rules.d/70-hid-devices.rules"
 )
 
 for pair in "${pairs[@]}"; do
