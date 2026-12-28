@@ -54,39 +54,30 @@ each machine:
 ./install-keyboard
 ```
 
-The command runs Dotbot as the current user and uses `sudo install` only for
-the files under `/usr/share/X11/xkb` and `/etc/X11/xorg.conf.d`. It is safe to
-rerun after changing the map; `./install` reports system copies that are
-missing or outdated. Restart the graphical session after the first
+The command runs Dotbot as the current user. It uses `sudo` only to install
+files under `/usr/share/X11/xkb`, `/etc/X11/xorg.conf.d` and
+`/etc/udev/rules.d`, to remove the two `udev` rules that this repository used
+before, and to reload `udev`. It is safe to rerun after changing the map;
+`./install` reports system copies that are missing or outdated. Restart the graphical session after the first
 installation so Xorg loads the new input class.
 
-### SDINNOVATION SIDE-KEYBOARD
+### WebHID configurators
 
-To configure the keyboards through the WebHID configurator at
-https://www.sdcx-tech.com/, install the udev rules once after a fresh OS
-installation:
-
-```shell
-sudo cp udev/70-sdinnovation-keyboard.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules && sudo udevadm trigger
-```
-
-The rules match the `SDINNOVATION` USB manufacturer string, so they cover
-different product and firmware IDs. They grant access to the active desktop
-session through udev's `uaccess` mechanism.
-
-### Keychron keyboards
-
-To configure Keychron keyboards at https://launcher.keychron.com/, install the
-udev rule once after a fresh OS installation, then reconnect the keyboard:
+Browser-based configurators, such as https://launcher.keychron.com/ and
+https://www.sdcx-tech.com/, need access to the device's `hidraw` nodes. Without
+it, Chrome lists the device in its dialog but cannot open it. `./install-keyboard`
+installs one udev rule that grants the active desktop session access to every
+HID device. To install only that rule:
 
 ```shell
-sudo install -m 0644 udev/70-keychron-keyboard.rules /etc/udev/rules.d/
+sudo install -m 0644 udev/70-hid-devices.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=hidraw
 ```
 
-Without the rule, Chrome lists the keyboard in its device dialog but cannot
-open it. The rule matches the Keychron USB vendor ID `3434`.
+The rule lets any program running as the desktop user read raw input from HID
+devices and send commands to them, including changes to a keyboard's stored key
+map.
 
 ### Intel AX201 Bluetooth passthrough to the win11 VM
 
