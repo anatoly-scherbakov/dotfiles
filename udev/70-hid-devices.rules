@@ -1,0 +1,3 @@
+# Every HID device: keyboards, mice, headsets, receivers
+# Grant the active desktop session access for WebHID configuration.
+SUBSYSTEM=="hidraw", TAG+="uaccess"
