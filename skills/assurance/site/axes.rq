@@ -1,8 +1,0 @@
-PREFIX assurance: <urn:assurance:vocab/>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?axis ?position ?label ?comment WHERE {
-  VALUES (?class ?axis) { (assurance:Method "method") (assurance:Scope "scope") }
-  ?position a ?class ; rdfs:label ?label ; assurance:order ?order .
-  OPTIONAL { ?position rdfs:comment ?comment }
-}
-ORDER BY ?axis ?order
