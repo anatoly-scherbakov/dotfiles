@@ -34,7 +34,11 @@ JEEVES_ROOT=<skill base directory> uvx --from jeeves-shell --with sh j <command>
   clears the thread only once the pull request has merged; it reports a pull
   request that joined a merge queue as enqueued, and a refusal with GitHub's
   message. On the top of a GitHub stack it merges the whole stack; it refuses
-  a pull request below the top, and the top of a chain of branches.
+  a pull request below the top, and the top of a chain of branches. It
+  rebases a pull request that GitHub reports as `BEHIND`, then waits up to 20
+  minutes for its checks and refuses if one fails. Run it in the background
+  when `merge_state_status` is `BEHIND` or the batch merges several pull
+  requests in one repository; run those one after another.
 
 Keep the skip file in the session's scratchpad directory, so a skipped thread
 returns in a later session or once it has newer activity.
@@ -68,7 +72,8 @@ merge or approval below (listed first), or **Unsubscribe** when none applies:
 
   Both merges require that `merge_state_status` allows a merge (`CLEAN`,
   `UNSTABLE` or `HAS_HOOKS`) for every pull request in the stack; never when
-  it is `BLOCKED`, `DIRTY`, `BEHIND`, `DRAFT` or `UNKNOWN`. When
+  it is `BLOCKED`, `DIRTY`, `DRAFT` or `UNKNOWN`. `BEHIND` allows **Merge**,
+  not **Merge stack**; say in the question that the merge rebases first. When
   `failed_checks` is non-empty for any of them, name the checks and confirm
   before merging. Read a lower pull request's state with
   `gh pr view <url> --json mergeStateStatus,statusCheckRollup`.
@@ -93,8 +98,10 @@ with `j act <thread-id> done`.
 
 Run `j act` for every answer in the batch, relay each result line, then run
 `j batch` again; it re-reads the inbox, so it also picks up anything that
-arrived meanwhile. An empty batch ends the run: say whether the inbox is
-clear or holds only skipped threads.
+arrived meanwhile. While a merge still runs in the background, leave its
+thread out of the questions, and relay its result before the run ends. An
+empty batch ends the run: say whether the inbox is clear or holds only
+skipped threads.
 
 Never toggle a pull request to draft and back to re-trigger a workflow; it
 cancels running checks. Re-run the workflow instead (`gh run rerun`).
