@@ -56,9 +56,12 @@ before borrowing assets or conventions. Retain vendored licenses and provenance.
 
 - Inspect the documented server command and URL before starting another server.
   Rebuild and reload the current output before checking it.
-- Validate in Chromium through Playwright MCP only. Inspect every slide at full
-  size, including code, source placement, fonts, and overflow. Exercise forward
-  and backward navigation, overview mode, and direct slide fragment URLs.
+- Validate in Chromium through Playwright MCP only. Reuse the open Chromium
+  window: open and close only your own tabs, never a window, and never call
+  `browser_close`.
+- Inspect every slide at full size, including code, source placement, fonts, and
+  overflow. Exercise forward and backward navigation, overview mode, and direct
+  slide fragment URLs.
 - Wait for fonts and diagrams to finish before judging layout. Verify offline
   assets and meaningful examples as well as the slide markup.
 - If Playwright MCP cannot connect, preserve the built deck and report visual
