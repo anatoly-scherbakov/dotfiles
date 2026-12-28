@@ -1,8 +1,0 @@
-{% for item in stored_sparql('assurance/techniques.rq').rows %}
-## {{ item.technique }} {: #{{ item.kind.split('/')[-1] }} }
-
-{{ item.comment }}{% if item.more %} [Read more]({{ item.more }}).{% endif %}
-
-- **Tells you:** {{ item.tells }}
-- **Misses:** {{ item.misses }}
-{% endfor %}
