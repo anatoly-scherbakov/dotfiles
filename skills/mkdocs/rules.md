@@ -95,7 +95,10 @@ notice. Give it a precise title and avoid repeating the following paragraph.
 metadata macro to a supporting planning page merely because it sits beneath
 an ADR.
 
-**MK24**: In tables and diagrams, prefer relevant icons over yes/no text.
+**MK24**: In table cells, show yes, no, partly & unknown with the built-in colorful
+icons `:white_check_mark:`, `:x:`, `:warning:` & `:question:`, never with words. Give
+each icon a tooltip that explains it. A green check always means the good outcome. In
+diagrams, prefer relevant icons over yes/no text.
 Distinguish unknown from no, and provide accessible labels.
 
 **MK25**: Use existing admonition styling when it meets the need. Add custom
