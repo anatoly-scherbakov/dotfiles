@@ -27,3 +27,5 @@ extend-select = ["TID251"]
 ```
 
 To check the ban, run `ruff check` on a temporary file that contains `import yaml`. Ruff must report `TID251`.
+
+**PY10**: Prefer an existing library to your own implementation. Before you write code for a file format, a protocol, or a common algorithm, look in the Python standard library, then in the dependencies of the project, then on PyPI for a maintained package. For example, build a PDF from images with [img2pdf](https://pypi.org/project/img2pdf/) instead of writing PDF objects. Write your own implementation only when no library fits, and give the reason in a comment.
