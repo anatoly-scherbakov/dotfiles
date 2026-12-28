@@ -74,6 +74,8 @@ Give the same rules to any writer and reviewer roles.
 
 - For raw HTML attributes, Markdown extensions, tables, tooltip titles, or
   custom CSS classes, verify the rendered result in Chromium via Playwright.
+  Reuse the open Chromium window: open and close only your own tabs, never a
+  window, and never call `browser_close`.
 - Follow the documented reader journey through links and controls. For content
   revealed by tabs or other controls, verify both interaction and direct
   fragment URLs that promise to reveal it.
