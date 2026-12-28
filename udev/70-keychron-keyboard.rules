@@ -1,3 +1,0 @@
-# Keychron keyboards and receivers (USB vendor 3434)
-# Grant the active desktop session access for WebHID configuration.
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", TAG+="uaccess"
