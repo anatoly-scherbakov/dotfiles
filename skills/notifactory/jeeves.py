@@ -26,6 +26,9 @@ RESUBSCRIPTION_DELAY_SECONDS = 10
 # An asynchronous merge usually settles within seconds; stop polling after 30.
 MERGE_POLL_INTERVAL_SECONDS = 3
 MERGE_POLL_ATTEMPTS = 10
+# A rebase restarts the checks; wait up to 20 minutes for them.
+REBASE_POLL_INTERVAL_SECONDS = 15
+REBASE_POLL_ATTEMPTS = 80
 # Bounds the `gh pr list` calls that follow a branch chain in each direction.
 STACK_CHAIN_LIMIT = 10
 STACK_QUERY = (
@@ -316,8 +319,13 @@ def _viewer_subscription(url: str) -> str:
     ).strip()
 
 
-def _merge_async(url: str, method: MergeMethod) -> dict:
-    """Request an asynchronous merge and poll until it leaves `pending`."""
+def _merge_async(
+    url: str, method: MergeMethod, head: Optional[str] = None,
+) -> dict:
+    """Request an asynchronous merge and poll until it leaves `pending`.
+
+    With `head`, GitHub refuses the merge once the pull request has moved on.
+    """
     match = PULL_REQUEST_URL.search(url)
     if match is None:
         raise ValueError(f'Not a pull request URL: {url}')
@@ -329,6 +337,7 @@ def _merge_async(url: str, method: MergeMethod) -> dict:
     try:
         result = _gh_json(
             'api', '-X', 'PUT', endpoint, '-f', f'merge_method={method.value}',
+            *(('-f', f'sha={head}') if head else ()),
         )
         uuid = (result.get('details') or {}).get('uuid')
         for _ in range(MERGE_POLL_ATTEMPTS):
@@ -399,6 +408,78 @@ def _merge_refusal(url: str) -> Optional[str]:
         )
 
     return None
+
+
+def _completed_checks(rollup: list[dict]) -> set[str]:
+    return {
+        check.get('name') or check.get('context')
+        for check in rollup
+        if (check.get('conclusion') or check.get('state'))
+        not in {None, '', 'PENDING', 'EXPECTED'}
+    }
+
+
+def _rebase_when_behind(url: str) -> tuple[Optional[str], Optional[str]]:
+    """Rebase a pull request that is behind its base and await its checks.
+
+    Return why it must not merge, if so, and the rebased commit to merge.
+    Both are None when it needed no rebase.
+    """
+    default_branch = _default_branch(url)
+    rebased_head = None
+    expected_checks = set()
+    for _ in range(REBASE_POLL_ATTEMPTS):
+        pull_request = _gh_json(
+            'pr', 'view', url, '--json',
+            'baseRefName,headRefOid,mergeStateStatus,statusCheckRollup',
+        )
+        status = pull_request['mergeStateStatus']
+        head = pull_request['headRefOid']
+        checks = pull_request['statusCheckRollup']
+        if pull_request['baseRefName'] != default_branch:
+            if rebased_head is None:
+                # The top of a GitHub stack is based on the one below it.
+                return None, None
+            return f'{url} not merged: its base changed', None
+
+        if status == 'BEHIND' and head != rebased_head:
+            try:
+                _gh('pr', 'update-branch', url, '--rebase')
+            except sh.ErrorReturnCode as error:
+                return (
+                    f'{url} not merged: rebase failed: {_gh_error(error)}', None,
+                )
+            rebased_head = head
+            expected_checks |= {
+                check.get('name') or check.get('context') for check in checks
+            }
+        elif rebased_head is None and status != 'UNKNOWN':
+            return None, None
+        # Until the head moves, the checks are those of the old commit. A
+        # mergeable state on the same head means that BEHIND was outdated.
+        elif rebased_head is not None and (
+            head != rebased_head or status in {'CLEAN', 'HAS_HOOKS'}
+        ):
+            failed = _failed_checks(checks)
+            if failed:
+                return (
+                    f'{url} not merged: checks failed after the rebase:'
+                    f' {", ".join(failed)}'
+                ), None
+            if status == 'DIRTY':
+                return f'{url} not merged: it conflicts with its base', None
+            # GitHub can report CLEAN before the new commit's checks register.
+            if (
+                status in {'CLEAN', 'HAS_HOOKS'}
+                and expected_checks <= _completed_checks(checks)
+            ):
+                return None, head
+
+        time.sleep(REBASE_POLL_INTERVAL_SECONDS)
+
+    return (
+        f'{url} not merged: still {status} after waiting for its checks', None,
+    )
 
 
 def _merge_method(url: str) -> MergeMethod:
@@ -487,12 +568,18 @@ def act(
 
     if action == Action.merge:
         refusal = _merge_refusal(url)
+        head = None
+        if refusal is None:
+            refusal, head = _rebase_when_behind(url)
+        if refusal is None and head is not None:
+            # Its place in a stack may have changed during the wait.
+            refusal = _merge_refusal(url)
         if refusal is not None:
             print(refusal)
             return
 
         # For the top of a stack, this merges every open pull request below it.
-        result = _merge_async(url, method or _merge_method(url))
+        result = _merge_async(url, method or _merge_method(url), head)
         state = _gh(
             'pr', 'view', url, '--json', 'state', '--jq', '.state',
         ).strip()
