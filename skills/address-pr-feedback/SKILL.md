@@ -61,6 +61,8 @@ Use this skill when the user asks to look into, fix, address, or respond to feed
    - When browser validation is required, save every Playwright snapshot,
      screenshot, trace, or other artifact under a unique `/tmp/...` path; never
      use the repository as the browser-output directory.
+   - In Playwright, reuse the open Chromium window: open and close only your own
+     tabs, never a window, and never call `browser_close`.
    - If `gh pr checks --json conclusion` is unsupported, use supported fields such as `bucket`, `state`, `link`, timestamps, and `workflow`.
    - For CI failures, inspect failing run details before changing code.
 
