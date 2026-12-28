@@ -19,6 +19,16 @@
       stderr: true
     - command: >-
         sudo install -D -m 0644
+        udev/70-keychron-keyboard.rules
+        /etc/udev/rules.d/70-keychron-keyboard.rules
+        && sudo udevadm control --reload-rules
+      description: Installing the Keychron keyboard udev rule
+      quiet: true
+      stdin: true
+      stdout: true
+      stderr: true
+    - command: >-
+        sudo install -D -m 0644
         udev/70-sdinnovation-keyboard.rules
         /etc/udev/rules.d/70-sdinnovation-keyboard.rules
         && sudo udevadm control --reload-rules
