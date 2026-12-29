@@ -119,3 +119,7 @@ recognize the groups in every supported color scheme.
 **MK30**: Explain a table header, color, symbol or state where it appears, with a
 link or a tooltip on the element itself. Do not put a legend above, below or
 beside the content that it explains.
+
+**MK31**: Include a source code example that can run on its own from a file on
+disk, through the project's configured renderer, so that linters & tests can
+check it. Inline only fragments that cannot run on their own.
