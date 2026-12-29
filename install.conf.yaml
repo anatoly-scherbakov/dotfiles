@@ -438,19 +438,19 @@
         relink: true
         create: true
         force: true
-        path: skills/jeeves
+        path: jeeves-shell/skills/jeeves
 
     "~/.codex/skills/jeeves":
         relink: true
         create: true
         force: true
-        path: skills/jeeves
+        path: jeeves-shell/skills/jeeves
 
     "~/.gemini/config/skills/jeeves":
         relink: true
         create: true
         force: true
-        path: skills/jeeves
+        path: jeeves-shell/skills/jeeves
 
     "~/.claude/skills/python":
         relink: true
