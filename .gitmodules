@@ -17,3 +17,7 @@
 	path = sparqld
 	url = git@github.com:iolanta-tech/sparqld.git
 	branch = main
+[submodule "jeeves-shell"]
+	path = jeeves-shell
+	url = git@github.com:jeeves-sh/jeeves-shell.git
+	branch = master
