@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -131,6 +132,67 @@ class MergeAsyncTests(unittest.TestCase):
         ) as gh_json:
             notifactory._merge_async(URL, notifactory.MergeMethod.squash, 'new')
         self.assertIn('sha=new', gh_json.call_args.args)
+
+
+class OpenCheckSuiteTests(unittest.TestCase):
+    REPOSITORY_URL = 'https://github.com/octo-org/octo-repo'
+    RUN_URL = f'{REPOSITORY_URL}/actions/runs/1'
+    THREAD = {
+        'id': '1',
+        'updated_at': '2026-01-01T00:00:00Z',
+        'reason': 'ci_activity',
+        'subject': {
+            'type': 'CheckSuite',
+            'title': 'test workflow run failed for feature branch',
+            'url': None,
+        },
+        'repository': {
+            'full_name': 'octo-org/octo-repo',
+            'html_url': REPOSITORY_URL,
+        },
+    }
+
+    def opened_url(self, runs):
+        """Return the URL that `act open` opens, given the failed runs."""
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(notifactory, '_thread', return_value=self.THREAD),
+            mock.patch.object(notifactory, '_gh_json', return_value=runs),
+            mock.patch.object(notifactory.webbrowser, 'open') as browser,
+        ):
+            notifactory.act(
+                '1', notifactory.Action.open, skip_file=Path(directory) / 'skip.json',
+            )
+        browser.assert_called_once()
+        return browser.call_args.args[0]
+
+    def test_opens_the_failed_run(self):
+        self.assertEqual(
+            self.opened_url([{'url': self.RUN_URL, 'workflowName': 'test'}]),
+            self.RUN_URL,
+        )
+
+    def test_ignores_a_newer_failed_run_of_another_workflow(self):
+        self.assertEqual(
+            self.opened_url([
+                {'url': f'{self.REPOSITORY_URL}/actions/runs/2', 'workflowName': 'Lint'},
+                {'url': self.RUN_URL, 'workflowName': 'test'},
+            ]),
+            self.RUN_URL,
+        )
+
+    def test_opens_the_repository_when_no_failed_run_is_found(self):
+        self.assertEqual(self.opened_url([]), self.REPOSITORY_URL)
+
+    def test_clears_the_thread_when_the_runs_cannot_be_listed(self):
+        error = sh.ErrorReturnCode_1('gh run list', b'', b'HTTP 404')
+        with (
+            mock.patch.object(notifactory, '_thread', return_value=self.THREAD),
+            mock.patch.object(notifactory, '_gh_json', side_effect=error),
+            mock.patch.object(notifactory, '_mark_done') as mark_done,
+        ):
+            notifactory.act('1', notifactory.Action.done)
+        mark_done.assert_called_once_with('1')
 
 
 if __name__ == '__main__':
