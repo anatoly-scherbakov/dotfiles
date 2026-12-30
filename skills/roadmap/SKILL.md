@@ -34,9 +34,9 @@ Write roadmap data as YAML-LD using the [Process Model
 Ontology](https://vocab.methodandstructure.com/process-model) and [IBIS
 Vocabulary](https://vocab.methodandstructure.com/ibis). Use `pm:Task` for
 actionable work, `pm:Goal` for desired outcomes, `rdfs:label` for titles, and
-`pm:status` with IBIS state IRIs. Follow the sparqld roadmap convention of
-`urn:roadmap:status:open`, `urn:roadmap:status:closed`, and
-`urn:roadmap:status:cancelled` for those states. Model task-to-task blockers
+`pm:status` with the IBIS state IRI `urn:roadmap:status:open`. When a task is
+done or cancelled, delete it and each reference to it. Git keeps the history.
+Model task-to-task blockers
 with a project-defined `blocks` predicate, directed from blocker to blocked
 item; do not use `pm:dependency` for that relation. Document its IRI and the
 candidate and visualization queries in the project guide. Keep external
@@ -57,8 +57,8 @@ documented.
 If the project documents a refresh prerequisite, complete it first. Run its
 roadmap validation and candidate queries through the configured sparqld MCP.
 Apply the project's vocabulary and query semantics. An item is eligible only
-when every recorded blocker has an explicit resolved status. An unknown, open,
-or cancelled blocker prevents recommendation. Missing blocker data does not
+when it has no recorded blocker, or when every recorded blocker has an explicit
+resolved status. An unknown, open, or cancelled blocker prevents recommendation. Missing blocker data does not
 prove that no other dependencies exist. If refresh or graph validation fails,
 do not claim the recommendation is current.
 
