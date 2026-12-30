@@ -126,6 +126,20 @@ With every approval of an open pull request, do these two steps, before
 
 Relay which runs were approved and who was invited.
 
+## Review sessions
+
+A review session owns its pull request until the user archives it: it alone
+drafts, posts, approves and follows up there.
+
+- When it reports, relay the verdict in a line or two with a link to the
+  session. Leave its questions for the user to answer there; do not ask them
+  again here.
+- When the user answers one of its questions here, send the answer to that
+  session in the user's own words. Never carry it out from this session.
+- When its pull request returns to the inbox and the user picks **Review in a
+  session** again, message the same session. Start a new one only if it is
+  archived.
+
 ## Act
 
 Run `j act` for every answer in the batch, relay each result line, then run
