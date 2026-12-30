@@ -82,8 +82,8 @@ merge or approval below (listed first), or **Unsubscribe** when none applies:
   guidance keeps subscriptions on approval, offer **Approve** instead.
 - **Review in a session** (open pull request by another person, not a bot). It
   starts a session in that repository's local checkout, which reports a verdict
-  before it posts anything. Tell it to follow *Approve* below. Clear the
-  thread once the session has started.
+  before it posts anything. Tell it to follow *Approve* and *Review sessions*
+  below. Clear the thread once the session has started.
 - **Done**: clear it from the inbox.
 - **Unsubscribe**: unsubscribe from the thread, then clear it. A later
   mention, or the user's own comment or review, subscribes them again.
@@ -128,8 +128,8 @@ Relay which runs were approved and who was invited.
 
 ## Review sessions
 
-A review session owns its pull request until the user archives it: it alone
-drafts, posts, approves and follows up there.
+A review session owns its pull request until it is archived: it alone drafts,
+posts, approves and follows up there.
 
 - When it reports, relay the verdict in a line or two with a link to the
   session. Leave its questions for the user to answer there; do not ask them
@@ -139,6 +139,11 @@ drafts, posts, approves and follows up there.
 - When its pull request returns to the inbox and the user picks **Review in a
   session** again, message the same session. Start a new one only if it is
   archived.
+- The session archives itself once its work is done: it has carried out the
+  user's decision, and the next step is someone else's. It does not ask first,
+  and does not stay open to watch the pull request; the inbox brings that back.
+  Archiving deletes its worktree, so it first checks for uncommitted, unpushed
+  or ignored files worth keeping, and asks the user if it finds any.
 
 ## Act
 
