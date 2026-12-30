@@ -82,7 +82,8 @@ merge or approval below (listed first), or **Unsubscribe** when none applies:
   guidance keeps subscriptions on approval, offer **Approve** instead.
 - **Review in a session** (open pull request by another person, not a bot). It
   starts a session in that repository's local checkout, which reports a verdict
-  before it posts anything. Clear the thread once the session has started.
+  before it posts anything. Tell it to follow *Approve* below. Clear the
+  thread once the session has started.
 - **Done**: clear it from the inbox.
 - **Unsubscribe**: unsubscribe from the thread, then clear it. A later
   mention, or the user's own comment or review, subscribes them again.
@@ -93,6 +94,37 @@ The free-text answer covers anything else (a comment, a reaction, close,
 "tell me more"). Carry it out with `gh` as instructed, drafting any text the
 user did not dictate and showing it before posting; then clear the thread
 with `j act <thread-id> done`.
+
+## Approve
+
+An approval carries no text unless the text gives the author a fact: a defect,
+a question, or a reason that the diff does not show. Leave out praise, thanks
+and "looks good".
+
+With every approval of an open pull request, do these two steps, before
+`j act` where it carries out the approval:
+
+1. **Approve waiting workflows.** List the runs on the head commit that wait
+   for approval, then approve each one:
+
+   ```sh
+   gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>&status=action_required" --jq '.workflow_runs[].id'
+   gh api -X POST "repos/<owner>/<repo>/actions/runs/<run id>/approve"
+   ```
+
+   These runs execute the author's code. If the pull request changes
+   `.github/` or a script that a workflow runs, name those files and ask first.
+2. **Invite reviewers who can merge.** Do this when the user cannot merge the
+   pull request and nobody who can has reviewed it or been invited. Find them
+   from who merged the repository's recent pull requests, leaving out bots,
+   the author and people no longer active, then invite them:
+
+   ```sh
+   gh pr list -R <owner>/<repo> --state merged --limit 40 --json mergedBy,mergedAt
+   gh api -X POST "repos/<owner>/<repo>/pulls/<number>/requested_reviewers" -f 'reviewers[]=<login>'
+   ```
+
+Relay which runs were approved and who was invited.
 
 ## Act
 
