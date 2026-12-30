@@ -17,7 +17,11 @@ FAILED_CONCLUSIONS = {
     'FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'ERROR',
 }
 MERGE_METHOD_PREFERENCE = ('squash', 'merge', 'rebase')
-CHECK_SUITE_BRANCH = re.compile(r' for (?P<branch>\S+) branch$')
+CHECK_SUITE_TITLE = re.compile(
+    r'^(?P<workflow>.+?) workflow run\b.* for (?P<branch>\S+) branch$',
+)
+# Failed runs of other workflows on the branch may precede the wanted one.
+CHECK_SUITE_RUN_LIMIT = 50
 PULL_REQUEST_URL = re.compile(
     r'github\.com/(?P<owner>[^/]+)/(?P<name>[^/]+)/pull/(?P<number>\d+)',
 )
@@ -243,19 +247,30 @@ def _pull_request(url: str, viewer: str) -> dict:
 
 
 def _check_suite_run(notification: dict) -> Optional[str]:
-    match = CHECK_SUITE_BRANCH.search(notification['subject']['title'])
+    match = CHECK_SUITE_TITLE.search(notification['subject']['title'])
     if match is None:
         return None
 
-    runs = _gh_json(
-        'run', 'list',
-        '-R', notification['repository']['full_name'],
-        '--branch', match.group('branch'),
-        '--status', 'failure',
-        '--limit', '1',
-        '--json', 'url',
+    try:
+        runs = _gh_json(
+            'run', 'list',
+            '-R', notification['repository']['full_name'],
+            '--branch', match.group('branch'),
+            '--status', 'failure',
+            '--limit', str(CHECK_SUITE_RUN_LIMIT),
+            '--json', 'url,workflowName',
+        )
+    except sh.ErrorReturnCode:
+        # The thread must stay actionable when its runs cannot be listed.
+        return None
+
+    return next(
+        (
+            run['url'] for run in runs
+            if run['workflowName'] == match.group('workflow')
+        ),
+        None,
     )
-    return runs[0]['url'] if runs else None
 
 
 def _describe(notification: dict, viewer: str) -> dict:
@@ -274,7 +289,7 @@ def _describe(notification: dict, viewer: str) -> dict:
     if subject['type'] == 'PullRequest':
         described.update(_pull_request(_browser_url(subject), viewer))
     elif subject['type'] == 'CheckSuite':
-        described['url'] = _check_suite_run(notification) or described['url']
+        described['url'] = _notification_url(notification)
     elif subject.get('url'):
         target = _gh_json('api', subject['url'])
         described['url'] = target.get('html_url') or described['url']
@@ -285,6 +300,18 @@ def _describe(notification: dict, viewer: str) -> dict:
 
 def _browser_url(subject: dict) -> str:
     return _gh_json('api', subject['url'])['html_url']
+
+
+def _notification_url(notification: dict) -> str:
+    """Return the page a notification is about, or its repository's page."""
+    subject = notification['subject']
+    if subject['type'] == 'CheckSuite':
+        url = _check_suite_run(notification)
+    elif subject.get('url'):
+        url = _browser_url(subject)
+    else:
+        url = None
+    return url or notification['repository']['html_url']
 
 
 def _thread(thread_id: str) -> dict:
@@ -540,11 +567,7 @@ def act(
 ):
     """Carry out one action on a notification thread and print the result."""
     thread = _thread(thread_id)
-    subject = thread['subject']
-    url = (
-        _browser_url(subject) if subject.get('url')
-        else thread['repository']['html_url']
-    )
+    url = _notification_url(thread)
 
     if action in {Action.skip, Action.open}:
         skipped = _read_skipped(skip_file)
