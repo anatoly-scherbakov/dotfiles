@@ -129,6 +129,8 @@ After processing options, delegate a writer pass to update the ADR with exclusio
 
 Ask: **what changes after this decision lands?** Capture as a bullet list. If there are concrete implementation steps, render them as a task list (`- [ ]`) per rule R21. Follow the chosen template file's `{# ... #}` header comment for any template-specific Consequences requirements.
 
+Put the consequences and steps of each alternative with that alternative. Keep a shared section only for what applies to every alternative.
+
 Delegate a writer pass to add consequences. Run the reviewer after the writer pass.
 
 ### Stage 4 — finalize the file
