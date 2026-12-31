@@ -127,3 +127,6 @@ check it. Inline only fragments that cannot run on their own.
 **MK32**: Generate each list or menu of pages from the data of the pages. Do not add
 rows by hand. For a menu, leave out `nav`, so that MkDocs loads the pages itself.
 Use `not_in_nav` to keep pages out.
+
+**MK33**: Do not write a total that depends on a list kept elsewhere. Write the
+rule that gives the total.
