@@ -123,3 +123,7 @@ beside the content that it explains.
 **MK31**: Include a source code example that can run on its own from a file on
 disk, through the project's configured renderer, so that linters & tests can
 check it. Inline only fragments that cannot run on their own.
+
+**MK32**: Generate each list or menu of pages from the data of the pages. Do not add
+rows by hand. For a menu, leave out `nav`, so that MkDocs loads the pages itself.
+Use `not_in_nav` to keep pages out.
