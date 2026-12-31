@@ -10,6 +10,8 @@ Tab ordering: chosen first, undecided in the middle, rejected last. If there is 
 
 Icons: :white_check_mark: (chosen), :question: (undecided), :x: (rejected). Kept tabs include a Pro/Contra grid.
 
+Consequences: put the consequences and steps of each alternative in its own tab. Keep a shared section only for what applies to every alternative.
+
 When a decision lands: change frontmatter status: undecided → status: decided; flip the chosen tab icon from :question: to :white_check_mark:; apply R29 for title/H1.
 
 Stage 2 — if excluded: becomes a :x: tab with the reason as its body; optionally a bullet or table row under any Context subheading.
@@ -55,6 +57,14 @@ hide: [toc]
     </div>
     </div>
 
+    #### Consequences
+
+    - <What changes if this alternative is chosen>
+
+    #### Implementation Steps
+
+    - [ ] <Step for this alternative only>
+
 === ":question: <Undecided alternative>"
 
     <Description.>
@@ -71,15 +81,22 @@ hide: [toc]
     </div>
     </div>
 
+    #### Consequences
+
+    - <What changes if this alternative is chosen>
+
+    #### Implementation Steps
+
+    - [ ] <Step for this alternative only>
+
 === ":x: <Rejected alternative>"
 
     <One-line reason for rejection.>
 
-## :material-arrow-right-bold-outline: Consequences
+## :material-arrow-right-bold-outline: Consequences of every alternative
 
-- <Bullet>
+- <What changes whichever alternative is chosen>
 
 #### Implementation Steps
 
-- [ ] <Step>
-- [ ] <Step>
+- [ ] <Step for every alternative>
