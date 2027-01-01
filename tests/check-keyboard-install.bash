@@ -20,8 +20,11 @@ for pair in "${pairs[@]}"; do
   install -D -m 0644 "$repo_dir/${pair%%:*}" "$temporary${pair#*:}"
 done
 
+now="$(date +%s)"
+
 check() {
-  KEYBOARD_SYSTEM_ROOT="$temporary" bash "$script"
+  KEYBOARD_SYSTEM_ROOT="$temporary" \
+    KEYBOARD_XORG_STARTED="${1:-$((now + 3600))}" bash "$script"
 }
 
 output="$(check)"
@@ -29,6 +32,10 @@ if [[ -n "$output" ]]; then
   echo "unexpected output when all files match: $output" >&2
   exit 1
 fi
+
+output="$(check "$((now - 3600))")"
+rg -F "Not loaded: $temporary/usr/share/X11/xkb/symbols/yeti" <<<"$output" >/dev/null
+rg -F 'Restart the graphical session' <<<"$output" >/dev/null
 
 echo changed >>"$temporary/etc/X11/xorg.conf.d/90-yeti-keyboard.conf"
 output="$(check)"
