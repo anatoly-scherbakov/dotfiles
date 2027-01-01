@@ -58,8 +58,10 @@ The command runs Dotbot as the current user. It uses `sudo` only to install
 files under `/usr/share/X11/xkb`, `/etc/X11/xorg.conf.d` and
 `/etc/udev/rules.d`, to remove the two `udev` rules that this repository used
 before, and to reload `udev`. It is safe to rerun after changing the map;
-`./install` reports system copies that are missing or outdated. Restart the graphical session after the first
-installation so Xorg loads the new input class.
+`./install` reports system copies that are missing, outdated or not yet loaded.
+Restart the graphical session after each change to the map or the input class:
+Xorg keeps the version from its startup and applies it to every keyboard that
+reconnects.
 
 ### WebHID configurators
 
