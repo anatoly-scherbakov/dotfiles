@@ -130,3 +130,10 @@ Use `not_in_nav` to keep pages out.
 
 **MK33**: Do not write a total that depends on a list kept elsewhere. Write the
 rule that gives the total.
+
+**MK34**: When pages of one kind share their structure, such as the same macro call
+at the end, move the shared part into a template in the theme's `custom_dir`, & name
+it in the frontmatter of each page: `template: <kind>.html`. Take what differs from
+the address or the frontmatter of the page. Keep in Markdown the headings that
+readers need in the table of contents or in the search: MkDocs does not index what a
+template adds.
