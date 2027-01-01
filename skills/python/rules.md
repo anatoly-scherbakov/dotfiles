@@ -29,3 +29,67 @@ extend-select = ["TID251"]
 To check the ban, run `ruff check` on a temporary file that contains `import yaml`. Ruff must report `TID251`.
 
 **PY10**: Prefer an existing library to your own implementation. Before you write code for a file format, a protocol, or a common algorithm, look in the Python standard library, then in the dependencies of the project, then on PyPI for a maintained package. For example, build a PDF from images with [img2pdf](https://pypi.org/project/img2pdf/) instead of writing PDF objects. Write your own implementation only when no library fits, and give the reason in a comment.
+
+**PY11**: Build pure Python packages with [uv_build](https://docs.astral.sh/uv/concepts/build-backend/), not with Hatchling. Keep the upper bound on its version, as the uv documentation recommends. Set the lower bound no higher than the installed `uv`, which then builds with its own copy of `uv_build`. By default, `uv_build` looks for the package in `src/`. If the package is in the project root, set `module-root = ""`:
+
+```toml
+[build-system]
+requires = ["uv_build>=0.9.7,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+```
+
+`uv_build` cannot build extension modules. Keep the existing build backend of a project that has them, or that is not managed with uv.
+
+**PY12**: Keep verbatim text longer than 3 lines in its own file, not in a Python string. This applies most of all to text in a query language or a structured format, which needs its own syntax highlighting: SPARQL (`.rq`), SQL, Turtle, HTML, CSS, YAML. Docstrings, regular expressions, and the short data of one test can stay in the code.
+
+- Put the file in the package, next to the code that uses it. Check that the built wheel contains it.
+- Read it when it is needed, and cache it in memory:
+
+```python
+from functools import cache
+from importlib.resources import files
+
+
+@cache
+def read_resource(name: str) -> str:
+    return files('package_name').joinpath(name).read_text(encoding='utf-8')
+```
+
+- If the text needs values, make the file a [Jinja2](https://jinja.palletsprojects.com/) template. Put `.j2` before the extension of its language, so that editors still highlight it: `labels.j2.rq`, `report.j2.html`. Do not use `str.format`, `string.Template`, or a placeholder of your own: their marks can be valid syntax in the language, as `$name` is in SPARQL.
+- Use one `Environment` for the templates. It caches them in memory. `StrictUndefined` makes a forgotten value an error:
+
+```python
+from jinja2 import Environment, PackageLoader, StrictUndefined
+
+TEMPLATES = Environment(
+    loader=PackageLoader('package_name', 'queries'),
+    undefined=StrictUndefined,
+    trim_blocks=True,
+    lstrip_blocks=True,
+)
+```
+
+- Jinja2 does not escape values by default. For HTML, set `autoescape=True`. For a query language, give values to the parameters of the database driver, as in SQL. If there are none, as in SPARQL, write each value with the serializer of an RDF library.
+
+**PY13**: Strongly prefer type annotations to the same information in a docstring. Tools check annotations, and documentation generators read them.
+
+- Use the most specific type that exists, such as `pyoxigraph.NamedNode` for an IRI, `Path` for a path, or `Literal['en', 'de']` for a closed set of values. Do not use `str` with an explanation.
+- Describe a parameter, an attribute, or a return value with `Annotated` and `Doc` from [annotated-doc](https://pypi.org/project/annotated-doc/), not in an `Args:`, `Attributes:`, or `Returns:` section. Omit the description when the name and the type already say it:
+
+```python
+from typing import Annotated
+
+from annotated_doc import Doc
+
+
+def draw_item(
+    iri: Annotated[NamedNode, Doc('The item, such as `http://www.wikidata.org/entity/Q8588`.')],
+) -> str:
+    """Draw the statements of a Wikidata item as Mermaid."""
+```
+
+- Keep `Raises:` in the docstring. Python has [no annotation for exceptions](https://peps.python.org/pep-0484/#exceptions).
+- To show the descriptions with mkdocstrings, add the extension [griffe-typingdoc](https://github.com/mkdocstrings/griffe-typingdoc) as `griffe_typingdoc`, and set `unwrap_annotated: true`. Without that option, the page shows the whole `Annotated[…]` text as the type.
