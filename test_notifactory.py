@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -193,6 +194,40 @@ class OpenCheckSuiteTests(unittest.TestCase):
         ):
             notifactory.act('1', notifactory.Action.done)
         mark_done.assert_called_once_with('1')
+
+
+class WaitingRunsTests(unittest.TestCase):
+    def test_lists_the_runs_on_the_head_commit(self):
+        run = {'id': 7, 'name': 'Lint', 'html_url': 'https://github.com/run/7'}
+        with (
+            mock.patch.object(
+                notifactory, '_gh_json',
+                side_effect=[
+                    {'headRefOid': 'abc'},
+                    [{'workflow_runs': [run]}, {'workflow_runs': []}],
+                ],
+            ) as gh_json,
+            mock.patch('builtins.print') as output,
+        ):
+            notifactory.waiting_runs(URL)
+        self.assertIn(
+            'repos/octo-org/octo-repo/actions/runs?head_sha=abc&status=action_required',
+            gh_json.call_args.args[-1],
+        )
+        self.assertEqual(
+            json.loads(output.call_args.args[0]),
+            {
+                'head': 'abc',
+                'runs': [{'id': 7, 'name': 'Lint', 'url': 'https://github.com/run/7'}],
+            },
+        )
+
+    def test_never_lists_runs_without_a_head_commit(self):
+        with mock.patch.object(
+            notifactory, '_gh_json', return_value={'headRefOid': ''},
+        ) as gh_json, self.assertRaises(ValueError):
+            notifactory.waiting_runs(URL)
+        gh_json.assert_called_once()
 
 
 if __name__ == '__main__':
