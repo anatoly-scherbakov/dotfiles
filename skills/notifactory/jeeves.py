@@ -556,6 +556,37 @@ def batch(
     ))
 
 
+def waiting_runs(
+    url: Annotated[str, Argument(help='Pull request URL.')],
+) -> None:
+    """Print the workflow runs awaiting approval on a pull request's head commit."""
+    match = PULL_REQUEST_URL.search(url)
+    if match is None:
+        raise ValueError(f'Not a pull request URL: {url}')
+
+    head = _gh_json('pr', 'view', url, '--json', 'headRefOid')['headRefOid']
+    if not head:
+        # GitHub ignores an empty head_sha and lists runs of other commits.
+        raise ValueError(f'No head commit for {url}')
+
+    pages = _gh_json(
+        'api', '--paginate', '--slurp',
+        f'repos/{match.group("owner")}/{match.group("name")}/actions/runs'
+        f'?head_sha={head}&status=action_required&per_page=100',
+    )
+    print(json.dumps(
+        {
+            'head': head,
+            'runs': [
+                {'id': run['id'], 'name': run['name'], 'url': run['html_url']}
+                for page in pages
+                for run in page['workflow_runs']
+            ],
+        },
+        indent=2,
+    ))
+
+
 def act(
     thread_id: Annotated[str, Argument(help='Notification thread ID.')],
     action: Annotated[Action, Argument(help='What to do with the thread.')],
