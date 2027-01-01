@@ -55,8 +55,8 @@ when available. Use a generic Material icon only when no brand SVG exists.
 mention a link to [RO-Crate](https://www.researchobject.org/ro-crate/).
 
 **MK13**: Format a card index from [templates/cards.md](templates/cards.md). Keep an
-existing project's heading icons consistent; do not introduce site-wide icon
-or divider rules merely from this skill.
+existing project's heading icons consistent; do not introduce site-wide divider
+rules merely from this skill.
 
 **MK14**: Document a Rust CLI from [templates/rust-cli.md](templates/rust-cli.md).
 Derive the argument tables and the command index from the compiled command.
@@ -137,3 +137,8 @@ it in the frontmatter of each page: `template: <kind>.html`. Take what differs f
 the address or the frontmatter of the page. Keep in Markdown the headings that
 readers need in the table of contents or in the search: MkDocs does not index what a
 template adds.
+
+**MK35**: Start the H1 and each H2 of a page with a Material icon shortcode that fits
+its subject. Skip a heading that already contains an icon. Prefer the brand icon of
+the technology (MK11). Repeat the H1 icon in the `icon:` frontmatter of the page, so
+that it appears in the navigation, & keep `title:` free of shortcodes.
