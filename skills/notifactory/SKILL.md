@@ -39,6 +39,8 @@ JEEVES_ROOT=<skill base directory> uvx --from jeeves-shell --with sh j <command>
   minutes for its checks and refuses if one fails. Run it in the background
   when `merge_state_status` is `BEHIND` or the batch merges several pull
   requests in one repository; run those one after another.
+- `j waiting-runs <url>` prints a pull request's head commit and the workflow
+  runs on it that wait for approval, as JSON.
 
 Keep the skip file in the session's scratchpad directory, so a skipped thread
 returns in a later session or once it has newer activity.
@@ -108,7 +110,7 @@ With every approval of an open pull request, do these two steps, before
    for approval, then approve each one:
 
    ```sh
-   gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>&status=action_required" --jq '.workflow_runs[].id'
+   JEEVES_ROOT=<skill base directory> uvx --from jeeves-shell --with sh j waiting-runs <url>
    gh api -X POST "repos/<owner>/<repo>/actions/runs/<run id>/approve"
    ```
 
@@ -131,6 +133,14 @@ Relay which runs were approved and who was invited.
 A review session owns its pull request until it is archived: it alone drafts,
 posts, approves and follows up there.
 
+- When a pull request adds a limit, timeout or default to a library, check how
+  a caller changes it. Report it when there is no supported way.
+- Review the pull request description too. Report links that other readers
+  cannot open.
+- When a pull request changes Python code, load the `python` skill and review
+  the change against it.
+- Draft each finding as an inline comment on its diff line. Put only findings
+  without a diff line in the review body.
 - When it reports, relay the verdict in a line or two with a link to the
   session. Leave its questions for the user to answer there; do not ask them
   again here.
