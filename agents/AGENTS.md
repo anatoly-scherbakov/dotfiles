@@ -301,8 +301,15 @@
   Rule of thumb: if the negation only makes sense as an echo of a design
   discussion the reader never saw, cut it.
 
+## Linked data
+
+- Write linked data in YAML-LD (`.yamlld`) by default: examples, fixtures and
+  data files. Use another format only when that format is the subject.
+
 ## Shell
 
+- Never hide the error output of a command that changes remote state. Check its
+  result before the next step.
 - In zsh, always brace a variable that is followed by a colon (`"${B}:sha"`,
   not `$B:sha`); zsh reads `:a`, `:h`, `:t`, `:r`, `:e` etc. as history
   modifiers and silently rewrites the value.
