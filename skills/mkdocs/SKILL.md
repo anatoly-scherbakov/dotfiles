@@ -24,6 +24,9 @@ unless the user explicitly requests a different theme.
 
 ## Project setup
 
+Keep the pages in `docs/`, the default of MkDocs, & leave `docs_dir` out of
+`mkdocs.yml`. This overrides the general rule against short directory names.
+
 When setting up a MkDocs project, use the `jeeves` skill to provide a `j serve` task. When writing the task, choose an available random loopback port and hard-code it in `mkdocs serve`. Use that URL for verification. Preserve an existing suitable task.
 
 ## Explicit review
